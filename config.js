@@ -5,6 +5,6 @@ window.VL_CONFIG = {
   SUPABASE_URL: "https://batzntilegcquyicxdhk.supabase.co",
   // ↓ επικόλλησε εδώ το Publishable key, μέσα στα εισαγωγικά, στη θέση του YOUR-ANON-KEY
   SUPABASE_ANON_KEY: "sb_publishable_YNQeo0f28hVbSXjbIWEfiA_XYzjIGX1",
-  // Μόνο emails αυτού του domain μπορούν να συνδεθούν. Άφησέ το "" για κανέναν περιορισμό.
-  ALLOWED_EMAIL_DOMAIN: "voicelogica.ai"
+  // Ποιος βλέπει τα events το ελέγχει το Supabase (voicelogica.ai + λίστα allowed_emails).
+  ALLOWED_EMAIL_DOMAIN: ""
 };

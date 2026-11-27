@@ -461,7 +461,12 @@ async function startSession(session){
  if(!session){me=null;$('#fab').hidden=true;$('#login').hidden=false;$('#app').hidden=true;$('#logout').hidden=true;$('#who').textContent='';$('#next').innerHTML='';return}
  me=session.user.id;myEmail=session.user.email||'';
  $('#login').hidden=true;$('#app').hidden=false;$('#fab').hidden=false;$('#logout').hidden=false;$('#who').textContent=myEmail;
- render();await loadAll();subscribe()}
+ render();
+ const chk=await sb.rpc('is_team');
+ if(!chk.error&&chk.data===false){$('#app').hidden=true;$('#fab').hidden=true;$('#login').hidden=false;
+  $('#lform').innerHTML=`<h2 style="font-size:24px;line-height:32px;margin-bottom:8px">Δεν έχεις πρόσβαση ακόμα</h2><p style="color:var(--color-text-secondary);margin:0 0 20px">Συνδέθηκες ως <strong>${esc(myEmail)}</strong>, αλλά αυτό το email δεν είναι στη λίστα της ομάδας. Ζήτα από τον διαχειριστή να το προσθέσει και μετά ανανέωσε τη σελίδα.</p><button type="button" class="vl-btn vl-btn--secondary" id="l-out">Σύνδεση με άλλο email</button>`;
+  $('#l-out').onclick=async()=>{await sb.auth.signOut();location.reload()};return}
+ await loadAll();subscribe()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{const t=ev.target;
