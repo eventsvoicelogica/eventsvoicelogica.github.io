@@ -2,7 +2,14 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e2e3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VL Events">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <title>Voice Logica Events</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -33,6 +40,7 @@
 --c-booth:light-dark(#3366ff,#6186ff);--c-talk:light-dark(#2e2e3a,#f5f5f7);--c-panel:light-dark(#464555,#aba9bb);--c-pres:light-dark(#8fa8ff,#b9c9ff);--c-award:#ee003b;--c-visit:#86849a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--color-bg);color:var(--color-text);font:16px/1.5 var(--font-body);overflow-x:clip}
 h1,h2,h3{font-family:var(--font-display);font-weight:600;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -74,9 +82,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .next small{color:var(--primary-300);font:600 12px/16px var(--font-body)}
 .next h2{font-size:22px;line-height:1.2}
 .next .meta{color:var(--neutral-400);font-size:14px}
-.countdown{font:600 14px/20px var(--font-mono);color:#f5f5f7}
+.countdown{font:600 12px/16px var(--font-body);color:#f5f5f7}
 @media(max-width:860px){.top{grid-template-columns:1fr;gap:20px}}
-@media(max-width:480px){.next{grid-template-columns:1fr}.next .img{height:110px}}
 /* toolbar */
 .bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin:24px 0 16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -145,6 +152,59 @@ form .f{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--neutral-900);color:#f5f5f7;padding:12px 20px;border-radius:var(--r-md);box-shadow:var(--shadow-lg);font-size:14px;display:none;z-index:20;max-width:90vw}
 .who{display:flex;flex-wrap:wrap;gap:6px}
 .status{font-size:13px;color:var(--color-text-muted)}
+
+/* ---------- mobile ---------- */
+.band{padding-top:max(24px,env(safe-area-inset-top))}
+.fab{display:none}
+.grab{display:none}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@media(max-width:600px){
+ .band{padding:max(12px,env(safe-area-inset-top)) 0 16px}
+ .brand{margin-bottom:14px;gap:10px}.brand .sub,#who,.lbl{display:none}
+ #logout{min-height:40px;padding:8px}
+ .top{gap:14px}.top h1{font-size:24px;line-height:1.15}.top p{display:none}
+ .next{grid-template-columns:84px minmax(0,1fr);min-height:0;border-radius:var(--r-lg)}
+ .next .body{padding:12px 14px;gap:2px}.next h2{font-size:17px}.next .meta{font-size:13px}.next .tags{display:none}
+ .bar{margin:12px 0 10px;gap:8px;flex-wrap:nowrap}
+ .bar .vl-tabs{gap:20px;min-width:0}
+ #add{display:none}
+ #icsall{min-height:40px;padding:8px 10px}
+ #filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #filters::-webkit-scrollbar{display:none}
+ #filters .chip{flex:none}
+ .status:empty{display:none}
+ .layout{gap:16px;padding-bottom:120px}
+ #v-list{padding-bottom:120px!important}
+ .calhead{padding:8px}.calhead h2{font-size:18px;line-height:24px}
+ .calhead .vl-btn{min-height:40px;padding:8px 10px}
+ .day{min-height:52px;padding:4px 2px;gap:3px}
+ .num{width:30px;height:30px;font-size:14px}
+ .dot{width:7px;height:7px}.chip .dot{width:10px;height:10px}
+ .ev{padding:12px;gap:12px;border-radius:14px;margin-bottom:10px}
+ .ev h4{font-size:15px;line-height:20px}
+ .tags{gap:4px}.tags .vl-tag{padding:3px 8px;font-size:11px}
+ .agenda .month{margin:16px 0 8px}
+ .fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--color-primary);color:var(--color-on-primary);box-shadow:var(--shadow-lg);display:grid;place-items:center;z-index:5;cursor:pointer}
+ .fab[hidden]{display:none}
+ .fab svg{width:26px;height:26px}
+ .scrim{align-items:flex-end;padding:0}
+ .modal{max-width:none;border-radius:20px 20px 0 0;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;animation:sheet 280ms cubic-bezier(.16,1,.3,1);position:relative}
+ .grab{display:block;position:absolute;top:8px;left:50%;transform:translateX(-50%);width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.7);z-index:2}
+ form .grab,.mbody>.grab{background:var(--color-border-control)}
+ .hero{height:150px}
+ .mbody{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+ .mbody h2{font-size:22px}
+ .rows{gap:10px;margin:12px 0}.row{font-size:14px}
+ .acts{gap:8px;margin-top:14px;padding-top:14px}
+ .acts .vl-btn{flex:1 1 calc(50% - 4px);justify-content:center;min-height:46px}
+ .acts .sp{display:none}
+ .acts [data-rsvp]{flex-basis:100%}
+ #form .acts:last-child{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--color-surface-raised);margin:16px -16px calc(-18px - env(safe-area-inset-bottom));padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--color-border);z-index:1}
+ #form .acts:last-child [data-close]{flex:0 1 auto}
+ .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+ #login{padding:24px 0 64px!important}#lform{padding:24px 20px!important}
+}
+@media(prefers-reduced-motion:reduce){.modal{animation:none!important}}
 </style>
 </head>
 <body>
@@ -152,7 +212,7 @@ form .f{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
   <div class="wrap">
     <div class="brand">
       <svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><g fill="#3366ff"><rect x="0" y="9" width="4.5" height="10" rx="2.25"/><rect x="7.4" y="4" width="4.5" height="20" rx="2.25"/><rect x="14.8" y="0" width="4.5" height="28" rx="2.25"/><rect x="22.2" y="5" width="4.5" height="18" rx="2.25"/><rect x="29.5" y="10" width="4.5" height="8" rx="2.25"/></g></svg>
-      <b>VOICE LOGICA</b><span>· Ημερολόγιο ομάδας</span><span style="flex:1"></span><span id="who" style="font-size:13px;color:var(--neutral-400)"></span><button class="vl-btn vl-btn--ghost" id="logout" hidden style="color:#f5f5f7">Αποσύνδεση</button>
+      <b>VOICE LOGICA</b><span class="sub">· Ημερολόγιο ομάδας</span><span style="flex:1"></span><span id="who" style="font-size:13px;color:var(--neutral-400)"></span><button class="vl-btn vl-btn--ghost" id="logout" hidden style="color:#f5f5f7" aria-label="Αποσύνδεση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="lbl">Αποσύνδεση</span></button>
     </div>
     <div class="top">
       <div>
@@ -179,7 +239,7 @@ form .f{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
       <button class="vl-tab" role="tab" id="tab-month" aria-selected="true">Μήνας</button>
       <button class="vl-tab" role="tab" id="tab-list" aria-selected="false">Λίστα</button>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="vl-btn vl-btn--secondary" id="icsall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Όλα στο κινητό</button><button class="vl-btn vl-btn--primary" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Νέο event</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="vl-btn vl-btn--secondary" id="icsall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="lbl">Όλα στο κινητό</span></button><button class="vl-btn vl-btn--primary" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Νέο event</button></div>
   </div>
   <div class="chips" id="filters" aria-label="Φίλτρο συμμετοχής"></div>
   <p class="status" id="status">Φόρτωση events…</p>
@@ -206,6 +266,7 @@ form .f{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
 </main>
 
 <div class="scrim" id="scrim" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<button class="fab" id="fab" aria-label="Νέο event" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -319,7 +380,7 @@ function render(){renderNext();renderFilters();if(view==='month')renderMonth();e
 /* ---------- detail ---------- */
 let openId=null;
 function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id;const people=rsvps[e.id]||[];const going=!!mine[e.id];
- $('#modal').innerHTML=`<div class="hero" style="${img(e)?`background-image:${cssUrl(img(e))}`:''}">${img(e)?'':MARK}</div>
+ $('#modal').innerHTML=`<span class="grab"></span><div class="hero" style="${img(e)?`background-image:${cssUrl(img(e))}`:''}">${img(e)?'':MARK}</div>
  <div class="mbody"><div class="tags">${tagsHtml(e)}</div><h2>${esc(e.title)}</h2>
  <div class="rows">
  <div class="row">${ic('cal')}<div><strong>${esc(dateLabel(e))}</strong><br>${esc(timeLabel(e))}</div></div>
@@ -343,7 +404,7 @@ function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id
 /* ---------- form ---------- */
 let draftImg='';
 function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=TODAY?sel:TODAY,roles:[],pres:'none'};draftImg=e.imageUrl||'';
- $('#modal').innerHTML=`<form class="mbody" id="form" novalidate><h2 style="margin-top:0">${id?'Επεξεργασία event':'Νέο event'}</h2>
+ $('#modal').innerHTML=`<form class="mbody" id="form" novalidate><span class="grab"></span><h2 style="margin-top:0">${id?'Επεξεργασία event':'Νέο event'}</h2>
  <div class="f"><label class="vl-label" for="f-title">Τίτλος *</label><input class="vl-input" id="f-title" value="${esc(e.title)}" placeholder="π.χ. Digital Economy Forum"><span class="err">Γράψε έναν τίτλο.</span></div>
  <div class="two"><div class="f"><label class="vl-label" for="f-date">Ημερομηνία *</label><input class="vl-input" type="date" id="f-date" value="${esc(e.date)}"><span class="err">Διάλεξε ημερομηνία.</span></div>
  <div class="f"><label class="vl-label" for="f-end">Έως (αν είναι πολυήμερο)</label><input class="vl-input" type="date" id="f-end" value="${esc(e.endDate)}"></div></div>
@@ -358,7 +419,7 @@ function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=
  <div class="f"><label class="vl-label" for="f-notes">Σημειώσεις</label><textarea class="vl-input" id="f-notes" rows="3" placeholder="Τι χρειάζεται: roll-up, φυλλάδια, demo…">${esc(e.notes)}</textarea></div>
  <div class="f"><span class="vl-label">Εικόνα (λογότυπο ή αφίσα του event)</span><div class="upl"><div class="pv" id="f-pv" style="${okUrl(draftImg)?`background-image:${cssUrl(draftImg)}`:''}"></div><label class="vl-btn vl-btn--secondary" style="cursor:pointer">Ανέβασμα εικόνας<input type="file" id="f-img" accept="image/*" hidden></label><button type="button" class="vl-btn vl-btn--ghost" id="f-rm"${draftImg?'':' hidden'}>Αφαίρεση</button></div></div>
  <div class="acts"><button type="button" class="vl-btn vl-btn--ghost" data-close>Άκυρο</button><span class="sp"></span><button class="vl-btn vl-btn--primary" id="f-save">Αποθήκευση</button></div></form>`;
- $('#scrim').classList.add('open');$('#f-title').focus();
+ $('#scrim').classList.add('open');if(!matchMedia('(max-width:600px)').matches)$('#f-title').focus();
  $('#f-roles').onclick=ev=>{const b=ev.target.closest('[data-role]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
  const fi=$('#f-img');fi.onchange=async()=>{const f=fi.files[0];if(!f)return;if(f.size>5*1024*1024){toast('Η εικόνα ξεπερνά τα 5 MB.');return}
   toast('Ανέβασμα εικόνας…');const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -377,7 +438,7 @@ function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=
   close();toast(id?'Το event ενημερώθηκε.':'Το event προστέθηκε για όλους.');sel=data.date;const p=parse(data.date);cursor=new Date(p.getFullYear(),p.getMonth(),1);await loadAll()}}
 
 function confirmDel(id){const e=events.find(x=>x.id===id);if(!e)return;openId=null;
- $('#modal').innerHTML=`<div class="mbody"><h2 style="margin-top:0;font-size:24px">Διαγραφή event;</h2><p style="color:var(--color-text-secondary)">Το «${esc(e.title)}» θα φύγει από το ημερολόγιο για όλη την ομάδα. Δεν αναιρείται.</p><div class="acts"><button class="vl-btn vl-btn--ghost" data-close>Άκυρο</button><span class="sp"></span><button class="vl-btn vl-btn--danger" id="do-del">Διαγραφή</button></div></div>`;
+ $('#modal').innerHTML=`<div class="mbody"><span class="grab"></span><h2 style="margin-top:0;font-size:24px">Διαγραφή event;</h2><p style="color:var(--color-text-secondary)">Το «${esc(e.title)}» θα φύγει από το ημερολόγιο για όλη την ομάδα. Δεν αναιρείται.</p><div class="acts"><button class="vl-btn vl-btn--ghost" data-close>Άκυρο</button><span class="sp"></span><button class="vl-btn vl-btn--danger" id="do-del">Διαγραφή</button></div></div>`;
  $('#do-del').onclick=async()=>{const {error}=await sb.from('events').delete().eq('id',id);if(error){toast('Δεν διαγράφηκε. Δοκίμασε ξανά.');return}close();toast('Το event διαγράφηκε.');await loadAll()}}
 
 async function toggleRsvp(id){const q=mine[id]?sb.from('rsvp').delete().eq('event_id',id).eq('user_id',me):sb.from('rsvp').insert({event_id:id,user_id:me,email:myEmail});
@@ -397,9 +458,9 @@ function subscribe(){if(rt)return;const soon=()=>{clearTimeout(reloadT);reloadT=
  rt=sb.channel('vl-events').on('postgres_changes',{event:'*',schema:'public',table:'events'},soon).on('postgres_changes',{event:'*',schema:'public',table:'rsvp'},soon).subscribe()}
 
 async function startSession(session){
- if(!session){me=null;$('#login').hidden=false;$('#app').hidden=true;$('#logout').hidden=true;$('#who').textContent='';$('#next').innerHTML='';return}
+ if(!session){me=null;$('#fab').hidden=true;$('#login').hidden=false;$('#app').hidden=true;$('#logout').hidden=true;$('#who').textContent='';$('#next').innerHTML='';return}
  me=session.user.id;myEmail=session.user.email||'';
- $('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;$('#who').textContent=myEmail;
+ $('#login').hidden=true;$('#app').hidden=false;$('#fab').hidden=false;$('#logout').hidden=false;$('#who').textContent=myEmail;
  render();await loadAll();subscribe()}
 
 /* ---------- events ---------- */
@@ -421,7 +482,14 @@ $('#icsall').onclick=()=>saveIcs(sorted(visible().filter(e=>endOf(e)>=TODAY)),'v
 $('#past').onchange=renderList;
 const setView=v=>{view=v;$('#tab-month').setAttribute('aria-selected',v==='month');$('#tab-list').setAttribute('aria-selected',v==='list');$('#v-month').hidden=v!=='month';$('#v-list').hidden=v!=='list';if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()};
 $('#tab-month').onclick=()=>setView('month');$('#tab-list').onclick=()=>setView('list');
-if(location.hash==='#list')setView('list');
+const mobile=matchMedia('(max-width:600px)');
+if(location.hash==='#list'||(location.hash!=='#month'&&mobile.matches))setView('list');
+$('#fab').onclick=()=>openForm(null);
+{let x0=null,y0=0;const g=$('#grid');
+ g.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ g.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(dx<0?1:-1),1);renderMonth()}},{passive:true})}
+new MutationObserver(()=>{document.body.style.overflow=$('#scrim').classList.contains('open')?'hidden':''}).observe($('#scrim'),{attributes:true,attributeFilter:['class']});
 
 $('#lform').onsubmit=async ev=>{ev.preventDefault();const el=$('#l-email');const email=el.value.trim();const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
  el.classList.toggle('is-error',!ok);if(!ok)return;
