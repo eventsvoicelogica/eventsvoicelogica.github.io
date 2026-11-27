@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Logica Events</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise team tool — Voice Logica design system, Greek-first.
+   IDEA: the team's shared event board, like a conference wall planner.
+   PICTURE: the month grid itself, with colour-coded participation chips; next event in a navy band.
+   COLOUR and TYPE: navy band, white/neutral-50 ground, blue action, red only for awards & live; Space Grotesk + Inter.
+   LAYOUT: navy header with next event, then tabs + filters, month grid with day list, or agenda list. */
+:root{color-scheme:light dark;
+--primary-50:#edf1ff;--primary-100:#dce4ff;--primary-300:#8fa8ff;--primary-400:#6186ff;--primary-500:#3366ff;--primary-600:#2850cc;--primary-700:#1f3fa3;
+--neutral-400:#aba9bb;--neutral-500:#86849a;--neutral-700:#464555;--neutral-800:#34333f;--neutral-900:#2e2e3a;--neutral-950:#1c1c24;--accent-500:#ee003b;--accent-700:#b2002c;
+--color-bg:light-dark(#f7f7f9,#1c1c24);--color-surface:light-dark(#fff,#2e2e3a);--color-surface-raised:light-dark(#fff,#34333f);
+--color-border:light-dark(#e4e3ea,#3e3e4c);--color-border-control:light-dark(#cfceda,#3e3e4c);
+--color-text:light-dark(#2e2e3a,#f5f5f7);--color-text-secondary:light-dark(#464555,#aba9bb);--color-text-muted:#86849a;
+--color-primary:light-dark(#3366ff,#6186ff);--color-on-primary:light-dark(#fff,#0d1530);--color-focus-ring:rgba(51,102,255,.18);
+--color-danger:#b2002c;--color-error:#ee003b;--color-sidebar:#2e2e3a;
+--tag-neutral-bg:light-dark(#fff,#2e2e3a);--tag-primary-bg:light-dark(#dce4ff,rgba(51,102,255,.22));--tag-primary-text:light-dark(#1f3fa3,#8fa8ff);
+--tag-success-bg:light-dark(#dcf5eb,rgba(15,157,108,.2));--tag-success-text:light-dark(#0b6b4b,#4fd6a8);
+--tag-warning-bg:light-dark(#fbebd4,rgba(199,124,19,.22));--tag-warning-text:light-dark(#8a5a0c,#e8a34d);
+--tag-danger-bg:light-dark(#ffe0e8,rgba(238,0,59,.18));--tag-danger-text:light-dark(#b2002c,#ff6f8e);
+--shadow-sm:light-dark(0 1px 2px rgba(46,46,58,.06),0 1px 2px rgba(0,0,0,.3));--shadow-md:light-dark(0 4px 12px rgba(46,46,58,.08),0 4px 14px rgba(0,0,0,.4));--shadow-lg:light-dark(0 12px 32px rgba(46,46,58,.14),0 16px 40px rgba(0,0,0,.5));
+--font-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;--font-body:Inter,ui-sans-serif,system-ui,Roboto,Arial,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+--r-sm:6px;--r-md:10px;--r-lg:16px;--r-xl:24px;--ease:cubic-bezier(.4,0,.2,1);
+/* participation colours */
+--c-booth:light-dark(#3366ff,#6186ff);--c-talk:light-dark(#2e2e3a,#f5f5f7);--c-panel:light-dark(#464555,#aba9bb);--c-pres:light-dark(#8fa8ff,#b9c9ff);--c-award:#ee003b;--c-visit:#86849a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:16px/1.5 var(--font-body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+@media(max-width:860px){.wrap{padding:0 16px}}
+/* components (Voice Logica bundle) */
+.vl-btn{font:500 14px/20px var(--font-body);min-height:44px;padding:8px 16px;border-radius:var(--r-md);border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
+.vl-btn:focus-visible,.chip:focus-visible,.day:focus-visible,.ev:focus-visible{outline:none;box-shadow:0 0 0 3px var(--color-focus-ring);border-color:var(--color-primary)}
+.vl-btn--primary{background:var(--color-primary);color:var(--color-on-primary)}.vl-btn--primary:hover{background:var(--primary-600);color:#fff}
+.vl-btn--secondary{background:var(--color-surface);color:var(--color-text);border-color:var(--color-border-control)}.vl-btn--secondary:hover{background:var(--color-bg)}
+.vl-btn--ghost{background:transparent;color:var(--color-text-secondary)}.vl-btn--ghost:hover{background:var(--color-bg);color:var(--color-text)}
+.vl-btn--danger{background:var(--color-danger);color:#fff}
+.vl-btn[disabled]{opacity:.45;cursor:not-allowed}
+.vl-btn svg{width:18px;height:18px;flex:none}
+.vl-tag{display:inline-flex;align-items:center;gap:6px;font:600 12px/16px var(--font-body);padding:4px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.vl-tag--neutral{background:var(--tag-neutral-bg);color:var(--color-text-secondary);border-color:var(--color-border)}
+.vl-tag--primary{background:var(--tag-primary-bg);color:var(--tag-primary-text)}.vl-tag--success{background:var(--tag-success-bg);color:var(--tag-success-text)}
+.vl-tag--warning{background:var(--tag-warning-bg);color:var(--tag-warning-text)}.vl-tag--danger{background:var(--tag-danger-bg);color:var(--tag-danger-text)}
+.vl-tag svg{width:14px;height:14px}
+.vl-label{font:500 13px/18px var(--font-body)}
+.vl-input{font:400 16px/22px var(--font-body);background:var(--color-surface);border:1px solid var(--color-border-control);border-radius:var(--r-md);padding:10px 12px;width:100%;min-height:44px}
+.vl-input:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-focus-ring)}
+.vl-input.is-error{border-color:var(--color-error)}
+.vl-tabs{display:flex;gap:24px;border-bottom:1px solid var(--color-border)}
+.vl-tab{font:500 14px/20px var(--font-body);color:var(--color-text-secondary);padding:12px 0;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;margin-bottom:-1px}
+.vl-tab[aria-selected=true]{color:var(--color-primary);border-bottom-color:var(--color-primary)}
+/* header band */
+.band{background:var(--color-sidebar);color:#f5f5f7;padding:24px 0 32px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.brand b{font:700 14px/20px var(--font-display);letter-spacing:.12em}
+.brand span{color:var(--neutral-400);font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:end}
+.top h1{font-size:clamp(32px,4.5vw,48px);line-height:1.08}
+.top p{color:var(--neutral-400);margin:12px 0 0;max-width:46ch}
+.next{background:var(--neutral-950);border:1px solid #3e3e4c;border-radius:var(--r-xl);overflow:hidden;display:grid;grid-template-columns:150px minmax(0,1fr);cursor:pointer;text-align:left;color:inherit;padding:0;min-height:150px;transition:border-color 200ms var(--ease)}
+.next:hover{border-color:var(--primary-400)}
+.next .img{background:var(--primary-500) center/cover;display:grid;place-items:center}
+.next .body{padding:20px 24px;display:flex;flex-direction:column;gap:8px}
+.next small{color:var(--primary-300);font:600 12px/16px var(--font-body)}
+.next h2{font-size:22px;line-height:1.2}
+.next .meta{color:var(--neutral-400);font-size:14px}
+.countdown{font:600 14px/20px var(--font-mono);color:#f5f5f7}
+@media(max-width:860px){.top{grid-template-columns:1fr;gap:20px}}
+@media(max-width:480px){.next{grid-template-columns:1fr}.next .img{height:110px}}
+/* toolbar */
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin:24px 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-control);background:var(--color-surface);font:500 13px/18px var(--font-body);cursor:pointer;color:var(--color-text-secondary)}
+.chip[aria-pressed=true]{background:var(--tag-primary-bg);border-color:var(--color-primary);color:var(--tag-primary-text)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+/* month grid */
+.cal{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);overflow:hidden}
+.calhead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--color-border);gap:8px}
+.calhead h2{font-size:24px;line-height:32px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wd{font:600 12px/16px var(--font-body);color:var(--color-text-muted);padding:8px;text-align:left;border-bottom:1px solid var(--color-border)}
+.day{min-height:112px;border:0;border-right:1px solid var(--color-border);border-bottom:1px solid var(--color-border);background:none;padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;color:inherit}
+.day:nth-child(7n+7){border-right:0}
+.day.out{background:var(--color-bg);color:var(--color-text-muted)}
+.day.sel{background:var(--primary-50)}:root[data-theme=dark] .day.sel{background:rgba(51,102,255,.12)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .day.sel{background:rgba(51,102,255,.12)}}
+.num{font:600 13px/20px var(--font-display);width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.today .num{background:var(--color-primary);color:var(--color-on-primary)}
+.pill{display:flex;align-items:center;gap:6px;font:500 12px/16px var(--font-body);padding:3px 6px;border-radius:var(--r-sm);background:var(--color-bg);color:var(--color-text);overflow:hidden;white-space:nowrap}
+.pill span{overflow:hidden;text-overflow:ellipsis}
+.more{font:500 12px/16px var(--font-body);color:var(--color-text-muted);padding-left:6px}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+@media(max-width:700px){.day{min-height:64px;padding:4px;align-items:center}.pill,.more{display:none}.dots{display:flex}.wd{text-align:center;padding:8px 2px}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding-bottom:64px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+.side h3{font-size:20px;line-height:28px;margin-bottom:12px}
+/* event cards */
+.ev{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;width:100%;text-align:left;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;cursor:pointer;color:inherit;box-shadow:var(--shadow-sm);transition:box-shadow 120ms var(--ease),border-color 120ms var(--ease)}
+.ev:hover{box-shadow:var(--shadow-md);border-color:var(--color-border-control)}
+.ev .d{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r-md);background:var(--color-bg);padding:8px 0;height:64px}
+.ev .d b{font:600 26px/28px var(--font-display)}.ev .d i{font:600 12px/16px var(--font-body);font-style:normal;color:var(--color-text-secondary)}
+.ev.has-img .d{background:center/cover;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}.ev.has-img .d i{color:#fff}
+.ev h4{font:600 16px/22px var(--font-display);margin:0 0 4px}
+.ev .m{font-size:13px;color:var(--color-text-secondary);margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.agenda .month{font:600 13px/18px var(--font-body);color:var(--color-text-muted);margin:24px 0 8px}
+.agenda .ev{grid-template-columns:88px minmax(0,1fr) auto;align-items:center}
+.agenda .ev .d{height:80px}
+.agenda .ev .d b{font-size:34px;line-height:36px}
+.agenda .thumb{width:120px;height:80px;border-radius:var(--r-md);background:center/cover}
+@media(max-width:600px){.agenda .ev{grid-template-columns:64px minmax(0,1fr)}.agenda .thumb{display:none}.agenda .ev .d{height:64px}.agenda .ev .d b{font-size:26px}}
+.empty{border:1px dashed var(--color-border-control);border-radius:var(--r-lg);padding:24px;color:var(--color-text-secondary);text-align:center;font-size:14px}
+.note{font-size:13px;color:var(--color-text-muted);margin:8px 0 0}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(28,28,36,.55);display:none;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;z-index:10}
+.scrim.open{display:flex}
+.modal{background:var(--color-surface-raised);border-radius:var(--r-xl);box-shadow:var(--shadow-lg);width:100%;max-width:640px;overflow:hidden;animation:up 200ms var(--ease)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.modal{animation:none}}
+.hero{height:200px;background:var(--neutral-900) center/cover;display:grid;place-items:center;position:relative}
+.mbody{padding:24px}
+.mbody h2{font-size:28px;line-height:1.15;margin:8px 0}
+.rows{display:grid;gap:12px;margin:16px 0}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-size:15px;color:var(--color-text-secondary)}
+.row svg{width:20px;height:20px;color:var(--color-text-muted);margin-top:2px}
+.row strong{color:var(--color-text);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:20px;border-top:1px solid var(--color-border)}
+.acts .sp{flex:1}
+form .f{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.err{font:500 12px/16px var(--font-body);color:var(--color-error);display:none}.is-error+.err{display:block}
+.upl{display:flex;gap:12px;align-items:center}
+.upl .pv{width:96px;height:64px;border-radius:var(--r-md);background:var(--color-bg) center/cover;border:1px solid var(--color-border);flex:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--neutral-900);color:#f5f5f7;padding:12px 20px;border-radius:var(--r-md);box-shadow:var(--shadow-lg);font-size:14px;display:none;z-index:20;max-width:90vw}
+.who{display:flex;flex-wrap:wrap;gap:6px}
+.status{font-size:13px;color:var(--color-text-muted)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><g fill="#3366ff"><rect x="0" y="9" width="4.5" height="10" rx="2.25"/><rect x="7.4" y="4" width="4.5" height="20" rx="2.25"/><rect x="14.8" y="0" width="4.5" height="28" rx="2.25"/><rect x="22.2" y="5" width="4.5" height="18" rx="2.25"/><rect x="29.5" y="10" width="4.5" height="8" rx="2.25"/></g></svg>
+      <b>VOICE LOGICA</b><span>· Ημερολόγιο ομάδας</span><span style="flex:1"></span><span id="who" style="font-size:13px;color:var(--neutral-400)"></span><button class="vl-btn vl-btn--ghost" id="logout" hidden style="color:#f5f5f7">Αποσύνδεση</button>
+    </div>
+    <div class="top">
+      <div>
+        <h1>Τα events μας, σε ένα σημείο.</h1>
+        <p>Πού είμαστε, πότε, και με τι: περίπτερο, ομιλία, πάνελ ή παρουσίαση. Πρόσθεσε ό,τι σε αφορά στο ημερολόγιο του κινητού σου.</p>
+      </div>
+      <div id="next"></div>
+    </div>
+  </div>
+</header>
+
+<section class="wrap" id="login" hidden style="padding:48px 0 96px">
+  <form class="vl-card" id="lform" novalidate style="max-width:440px;margin:0 auto;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--r-lg);padding:32px;box-shadow:var(--shadow-sm)">
+    <h2 style="font-size:24px;line-height:32px;margin-bottom:8px">Σύνδεση</h2>
+    <p style="color:var(--color-text-secondary);margin:0 0 20px;font-size:15px">Γράψε το εταιρικό σου email. Θα σου στείλουμε link σύνδεσης, χωρίς κωδικό.</p>
+    <div class="f" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"><label class="vl-label" for="l-email">Email</label><input class="vl-input" type="email" id="l-email" autocomplete="email" placeholder="onoma@voicelogica.ai"><span class="err">Γράψε ένα έγκυρο email.</span></div>
+    <button class="vl-btn vl-btn--primary" id="l-send" style="width:100%;justify-content:center">Στείλε μου link σύνδεσης</button>
+    <p class="note" id="l-msg" style="margin-top:12px"></p>
+  </form>
+</section>
+<main class="wrap" id="app" hidden>
+  <div class="bar">
+    <div class="vl-tabs" role="tablist" style="flex:1;min-width:200px">
+      <button class="vl-tab" role="tab" id="tab-month" aria-selected="true">Μήνας</button>
+      <button class="vl-tab" role="tab" id="tab-list" aria-selected="false">Λίστα</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="vl-btn vl-btn--secondary" id="icsall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Όλα στο κινητό</button><button class="vl-btn vl-btn--primary" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Νέο event</button></div>
+  </div>
+  <div class="chips" id="filters" aria-label="Φίλτρο συμμετοχής"></div>
+  <p class="status" id="status">Φόρτωση events…</p>
+
+  <section id="v-month" class="layout">
+    <div class="cal">
+      <div class="calhead">
+        <button class="vl-btn vl-btn--ghost" id="prev" aria-label="Προηγούμενος μήνας">‹</button>
+        <h2 id="mtitle"></h2>
+        <div style="display:flex;gap:4px">
+          <button class="vl-btn vl-btn--ghost" id="today">Σήμερα</button>
+          <button class="vl-btn vl-btn--ghost" id="nextm" aria-label="Επόμενος μήνας">›</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <aside class="side"><h3 id="dtitle"></h3><div id="dlist"></div></aside>
+  </section>
+
+  <section id="v-list" class="agenda" hidden style="padding-bottom:64px">
+    <label class="vl-check" style="display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--color-text-secondary);min-height:44px"><input type="checkbox" id="past"> Δείξε και τα παλιά</label>
+    <div id="alist"></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={
+booth:'<path d="M3 9h18l-2-5H5L3 9zm0 0v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 13v7h14v-7"/>',
+talk:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+panel:'<circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M2 20v-3h20v3M4 14h16"/>',
+pres:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>',
+award:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8l-1-4H9z"/>',
+visit:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+pin:'<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+team:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>',
+notes:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',
+link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+check:'<path d="M5 12l5 5 9-10"/>'};
+const ic=(k,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const MARK='<svg width="90" height="74" viewBox="0 0 34 28" aria-hidden="true"><g fill="#3366ff"><rect x="0" y="9" width="4.5" height="10" rx="2.25"/><rect x="7.4" y="4" width="4.5" height="20" rx="2.25"/><rect x="14.8" y="0" width="4.5" height="28" rx="2.25"/><rect x="22.2" y="5" width="4.5" height="18" rx="2.25"/><rect x="29.5" y="10" width="4.5" height="8" rx="2.25"/></g></svg>';
+const ROLES=[['booth','Περίπτερο'],['talk','Ομιλία'],['panel','Πάνελ'],['pres','Παρουσίαση'],['award','Βράβευση'],['visit','Επίσκεψη']];
+const RN=Object.fromEntries(ROLES);
+const MONTHS=['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+const MSHORT=['ΙΑΝ','ΦΕΒ','ΜΑΡ','ΑΠΡ','ΜΑΪ','ΙΟΥΝ','ΙΟΥΛ','ΑΥΓ','ΣΕΠ','ΟΚΤ','ΝΟΕ','ΔΕΚ'];
+const MGEN=['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
+const WD=['Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ','Κυρ'];
+const WDL=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'];
+const PRES={none:['',''],needed:['warning','Χρειάζεται παρουσίαση'],progress:['primary','Παρουσίαση σε εξέλιξη'],ready:['success','Παρουσίαση έτοιμη']};
+
+/* ---------- Supabase ---------- */
+const CFG=window.VL_CONFIG||{};
+const configured=CFG.SUPABASE_URL&&!/YOUR-PROJECT/.test(CFG.SUPABASE_URL)&&CFG.SUPABASE_ANON_KEY&&!/YOUR-ANON/.test(CFG.SUPABASE_ANON_KEY);
+const sb=configured&&window.supabase?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+const BUCKET='event-images';
+let me=null,myEmail='',events=[],rsvps={},mine={};
+const fromRow=r=>({id:r.id,title:r.title||'',date:r.date||'',endDate:r.end_date||'',start:r.start_time||'',end:r.end_time||'',venue:r.venue||'',city:r.city||'',roles:r.roles||[],pres:r.pres||'none',team:r.team||'',link:r.link||'',notes:r.notes||'',imageUrl:r.image_url||''});
+const toRow=e=>({title:e.title,date:e.date,end_date:e.endDate||null,start_time:e.start||null,end_time:e.end||null,venue:e.venue||null,city:e.city||null,roles:e.roles,pres:e.pres,team:e.team||null,link:e.link||null,notes:e.notes||null,image_url:e.imageUrl||null,updated_by:me,updated_at:new Date().toISOString()});
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const now=new Date(),TODAY=ymd(now);
+let cursor=new Date(now.getFullYear(),now.getMonth(),1),sel=TODAY,filter=new Set(),view='month';
+
+const okUrl=u=>/^https:\/\//i.test(u||'');
+const img=e=>okUrl(e.imageUrl)?e.imageUrl:'';
+const cssUrl=u=>`url('${encodeURI(u).replace(/'/g,'%27')}')`;
+const endOf=e=>e.endDate&&e.endDate>=e.date?e.endDate:e.date;
+const onDay=(e,d)=>e.date<=d&&endOf(e)>=d;
+const visible=()=>events.filter(e=>!filter.size||(e.roles||[]).some(r=>filter.has(r)));
+const sorted=a=>a.slice().sort((x,y)=>(x.date+(x.start||'')).localeCompare(y.date+(y.start||'')));
+const dateLabel=e=>{const d=parse(e.date);let s=`${WDL[d.getDay()]} ${d.getDate()} ${MGEN[d.getMonth()]}`;if(e.endDate&&e.endDate>e.date){const d2=parse(e.endDate);s+=` – ${d2.getDate()} ${MGEN[d2.getMonth()]}`}return s};
+const timeLabel=e=>e.start?(e.start+(e.end?`–${e.end}`:'')):'Όλη μέρα';
+const tagsHtml=e=>(e.roles||[]).map(r=>`<span class="vl-tag vl-tag--neutral" style="color:var(--color-text)"><span class="dot" style="background:var(--c-${r})"></span>${esc(RN[r]||r)}</span>`).join('')+(e.pres&&PRES[e.pres]&&PRES[e.pres][1]?`<span class="vl-tag vl-tag--${PRES[e.pres][0]}">${esc(PRES[e.pres][1])}</span>`:'');
+const toast=t=>{const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3500)};
+const nameOf=email=>String(email||'').split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||'Συνάδελφος';
+
+/* ---------- calendar links + .ics ---------- */
+const gStamp=(date,time)=>date.replace(/-/g,'')+(time?'T'+time.replace(':','')+'00':'');
+const addMin=(date,time,min)=>{const [h,m]=time.split(':').map(Number);const d=parse(date);d.setHours(h,m+min);return [ymd(d),`${pad(d.getHours())}:${pad(d.getMinutes())}`]};
+function desc(e){const L=[];if(e.roles?.length)L.push('Συμμετοχή: '+e.roles.map(r=>RN[r]).join(', '));if(e.pres&&PRES[e.pres][1])L.push(PRES[e.pres][1]);if(e.team)L.push('Ομάδα: '+e.team);if(e.notes)L.push(e.notes);if(okUrl(e.link))L.push(e.link);L.push('Voice Logica · Ημερολόγιο ομάδας');return L.join('\n')}
+function times(e){if(!e.start){const n=parse(endOf(e));n.setDate(n.getDate()+1);return {allDay:true,s:e.date,eD:ymd(n)}}
+ let eDate=endOf(e),eTime=e.end;if(!eTime){[eDate,eTime]=addMin(e.date,e.start,120);if(e.endDate)eDate=e.endDate}return {allDay:false,s:e.date,st:e.start,eD:eDate,et:eTime}}
+function gcal(e){const t=times(e);const dates=t.allDay?`${gStamp(t.s)}/${gStamp(t.eD)}`:`${gStamp(t.s,t.st)}/${gStamp(t.eD,t.et)}`;
+ const p=new URLSearchParams({action:'TEMPLATE',text:e.title||'Event',dates,details:desc(e),location:[e.venue,e.city].filter(Boolean).join(', '),ctz:'Europe/Athens'});return 'https://calendar.google.com/calendar/render?'+p}
+function outlook(e){const t=times(e);const p=new URLSearchParams({subject:e.title||'Event',body:desc(e),location:[e.venue,e.city].filter(Boolean).join(', '),path:'/calendar/action/compose',rru:'addevent'});
+ if(t.allDay){p.set('startdt',t.s);p.set('enddt',t.eD);p.set('allday','true')}else{p.set('startdt',`${t.s}T${t.st}:00`);p.set('enddt',`${t.eD}T${t.et}:00`)}return 'https://outlook.office.com/calendar/0/deeplink/compose?'+p}
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const fold=l=>{const out=[];while(l.length>73){out.push(l.slice(0,73));l=' '+l.slice(73)}out.push(l);return out.join('\r\n')};
+const VTZ=['BEGIN:VTIMEZONE','TZID:Europe/Athens','BEGIN:STANDARD','DTSTART:19701025T040000','TZOFFSETFROM:+0300','TZOFFSETTO:+0200','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','BEGIN:DAYLIGHT','DTSTART:19700329T030000','TZOFFSETFROM:+0200','TZOFFSETTO:+0300','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT','END:VTIMEZONE'];
+function ics(list){const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Voice Logica//Events//EL','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Voice Logica Events',...VTZ];
+ for(const e of list){const t=times(e);L.push('BEGIN:VEVENT',`UID:${e.id}@voicelogica-events`,`DTSTAMP:${stamp}`);
+  if(t.allDay){L.push(`DTSTART;VALUE=DATE:${gStamp(t.s)}`,`DTEND;VALUE=DATE:${gStamp(t.eD)}`)}
+  else{L.push(`DTSTART;TZID=Europe/Athens:${gStamp(t.s,t.st)}`,`DTEND;TZID=Europe/Athens:${gStamp(t.eD,t.et)}`)}
+  L.push(`SUMMARY:${icsEsc(e.title)}`,`DESCRIPTION:${icsEsc(desc(e))}`);
+  const loc=[e.venue,e.city].filter(Boolean).join(', ');if(loc)L.push(`LOCATION:${icsEsc(loc)}`);if(okUrl(e.link))L.push(`URL:${e.link}`);
+  const al=t.allDay?['-PT15H','PT8H']:['-P1D','-PT2H'];
+  for(const tr of al)L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(e.title)}`,`TRIGGER:${tr}`,'END:VALARM');
+  L.push('END:VEVENT')}
+ L.push('END:VCALENDAR');return L.map(fold).join('\r\n')}
+function saveIcs(list,name){if(!list.length){toast('Δεν υπάρχουν επερχόμενα events.');return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(list)],{type:'text/calendar;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* ---------- render ---------- */
+function renderNext(){const up=sorted(events.filter(e=>endOf(e)>=TODAY));const e=up[0];const el=$('#next');
+ if(!e){el.innerHTML='';return}
+ const days=Math.round((parse(e.date)-parse(TODAY))/864e5);
+ const cd=days<=0?'Σήμερα':days===1?'Αύριο':`Σε ${days} ημέρες`;
+ el.innerHTML=`<button class="next" data-open="${esc(e.id)}"><div class="img" style="${img(e)?`background-image:${cssUrl(img(e))}`:''}">${img(e)?'':ic((e.roles||[])[0]||'cal',44).replace('stroke="currentColor"','stroke="#fff"')}</div><div class="body"><small>Επόμενο event · <span class="countdown">${cd}</span></small><h2>${esc(e.title)}</h2><div class="meta">${esc(dateLabel(e))} · ${esc(timeLabel(e))}${e.venue||e.city?' · '+esc([e.venue,e.city].filter(Boolean).join(', ')):''}</div><div class="tags">${(e.roles||[]).map(r=>`<span class="vl-tag" style="background:rgba(255,255,255,.08);color:#f5f5f7"><span class="dot" style="background:${r==='talk'?'#f5f5f7':`var(--c-${r})`}"></span>${esc(RN[r])}</span>`).join('')}</div></div></button>`}
+function renderFilters(){$('#filters').innerHTML=ROLES.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filter.has(k)}"><span class="dot" style="background:var(--c-${k})"></span>${n}</button>`).join('')}
+function renderMonth(){const y=cursor.getFullYear(),m=cursor.getMonth();$('#mtitle').textContent=`${MONTHS[m]} ${y}`;
+ const first=new Date(y,m,1),off=(first.getDay()+6)%7,start=new Date(y,m,1-off);const ev=visible();let h=WD.map(w=>`<div class="wd">${w}</div>`).join('');
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);const de=sorted(ev.filter(e=>onDay(e,k)));
+  if(i===35&&d.getMonth()!==m)break;
+  h+=`<button class="day${d.getMonth()!==m?' out':''}${k===TODAY?' today':''}${k===sel?' sel':''}" data-day="${k}" aria-label="${d.getDate()} ${MGEN[d.getMonth()]}, ${de.length} events"><span class="num">${d.getDate()}</span>${de.slice(0,3).map(e=>`<span class="pill"><span class="dot" style="background:var(--c-${(e.roles||[])[0]||'visit'})"></span><span>${esc(e.title)}</span></span>`).join('')}${de.length>3?`<span class="more">+${de.length-3} ακόμα</span>`:''}<span class="dots">${de.map(e=>`<span class="dot" style="background:var(--c-${(e.roles||[])[0]||'visit'})"></span>`).join('')}</span></button>`}
+ $('#grid').innerHTML=h;
+ const d=parse(sel);const list=sorted(ev.filter(e=>onDay(e,sel)));
+ if(list.length){$('#dtitle').textContent=`${WDL[d.getDay()]} ${d.getDate()} ${MGEN[d.getMonth()]}`;$('#dlist').innerHTML=list.map(card).join('')}
+ else{const up=sorted(ev.filter(e=>endOf(e)>=TODAY)).slice(0,4);$('#dtitle').textContent='Επόμενα events';
+  $('#dlist').innerHTML=(sel!==TODAY?`<p class="note" style="margin:0 0 12px">Κανένα event στις ${d.getDate()} ${MGEN[d.getMonth()]}.</p>`:'')+(up.length?up.map(card).join(''):`<div class="empty">Δεν υπάρχει προγραμματισμένο event. Πάτα «Νέο event» για να προσθέσεις το πρώτο.</div>`)}}
+function card(e){const d=parse(e.date);const go=(rsvps[e.id]||[]).length;
+ return `<button class="ev${img(e)?' has-img':''}" data-open="${esc(e.id)}"><div class="d" style="${img(e)?`background-image:linear-gradient(rgba(28,28,36,.35),rgba(28,28,36,.35)),${cssUrl(img(e))}`:''}"><b>${d.getDate()}</b><i>${MSHORT[d.getMonth()]}</i></div><div><h4>${esc(e.title)}</h4><div class="m">${esc(timeLabel(e))}${e.city||e.venue?' · '+esc(e.city||e.venue):''}${go?` · ${go} ${go===1?'πάει':'πάνε'}`:''}</div><div class="tags">${tagsHtml(e)}</div></div>${view==='list'&&img(e)?`<div class="thumb" style="background-image:${cssUrl(img(e))}"></div>`:''}</button>`}
+function renderList(){const all=$('#past').checked;const ev=sorted(visible().filter(e=>all||endOf(e)>=TODAY));
+ if(!ev.length){$('#alist').innerHTML=`<div class="empty" style="margin-top:16px">Κανένα event${filter.size?' με αυτό το φίλτρο':''}.</div>`;return}
+ let h='',last='';for(const e of ev){const d=parse(e.date);const k=`${MONTHS[d.getMonth()]} ${d.getFullYear()}`;if(k!==last){h+=`<div class="month">${k}</div>`;last=k}h+=card(e)}$('#alist').innerHTML=h}
+function render(){renderNext();renderFilters();if(view==='month')renderMonth();else renderList()}
+
+/* ---------- detail ---------- */
+let openId=null;
+function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id;const people=rsvps[e.id]||[];const going=!!mine[e.id];
+ $('#modal').innerHTML=`<div class="hero" style="${img(e)?`background-image:${cssUrl(img(e))}`:''}">${img(e)?'':MARK}</div>
+ <div class="mbody"><div class="tags">${tagsHtml(e)}</div><h2>${esc(e.title)}</h2>
+ <div class="rows">
+ <div class="row">${ic('cal')}<div><strong>${esc(dateLabel(e))}</strong><br>${esc(timeLabel(e))}</div></div>
+ ${e.venue||e.city?`<div class="row">${ic('pin')}<div>${esc([e.venue,e.city].filter(Boolean).join(', '))}</div></div>`:''}
+ ${e.team?`<div class="row">${ic('team')}<div><strong>Ποιοι αναλαμβάνουν:</strong> ${esc(e.team)}</div></div>`:''}
+ ${e.notes?`<div class="row">${ic('notes')}<div style="white-space:pre-wrap">${esc(e.notes)}</div></div>`:''}
+ ${okUrl(e.link)?`<div class="row">${ic('link')}<div><a href="${esc(e.link)}" target="_blank" rel="noopener" style="color:var(--color-primary);overflow-wrap:anywhere">${esc(e.link)}</a></div></div>`:''}
+ <div class="row">${ic('check')}<div>${people.length?`<div class="who">${people.map(p=>`<span class="vl-tag vl-tag--primary">${esc(nameOf(p))}</span>`).join('')}</div>`:'Κανείς δεν έχει δηλώσει ακόμα ότι θα είναι εκεί.'}</div></div>
+ </div>
+ <div class="acts">
+  <button class="vl-btn ${going?'vl-btn--secondary':'vl-btn--primary'}" data-rsvp="${esc(e.id)}">${ic('check')}${going?'Δεν θα έρθω τελικά':'Θα είμαι εκεί'}</button>
+  <button class="vl-btn vl-btn--secondary" data-ics="${esc(e.id)}">${ic('bell')}Στο κινητό (.ics)</button>
+  <a class="vl-btn vl-btn--secondary" href="${gcal(e)}" target="_blank" rel="noopener">Google Calendar</a>
+  <a class="vl-btn vl-btn--secondary" href="${outlook(e)}" target="_blank" rel="noopener">Outlook</a>
+ </div>
+ <p class="note">Το αρχείο .ics ανοίγει στο ημερολόγιο του κινητού (iPhone ή Android) με δύο υπενθυμίσεις: μία μέρα πριν και δύο ώρες πριν.</p>
+ <div class="acts"><button class="vl-btn vl-btn--ghost" data-close>Κλείσιμο</button><span class="sp"></span>
+  <button class="vl-btn vl-btn--ghost" data-del="${esc(e.id)}" style="color:var(--tag-danger-text)">Διαγραφή</button><button class="vl-btn vl-btn--secondary" data-edit="${esc(e.id)}">Επεξεργασία</button></div></div>`;
+ $('#scrim').classList.add('open')}
+
+/* ---------- form ---------- */
+let draftImg='';
+function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=TODAY?sel:TODAY,roles:[],pres:'none'};draftImg=e.imageUrl||'';
+ $('#modal').innerHTML=`<form class="mbody" id="form" novalidate><h2 style="margin-top:0">${id?'Επεξεργασία event':'Νέο event'}</h2>
+ <div class="f"><label class="vl-label" for="f-title">Τίτλος *</label><input class="vl-input" id="f-title" value="${esc(e.title)}" placeholder="π.χ. Digital Economy Forum"><span class="err">Γράψε έναν τίτλο.</span></div>
+ <div class="two"><div class="f"><label class="vl-label" for="f-date">Ημερομηνία *</label><input class="vl-input" type="date" id="f-date" value="${esc(e.date)}"><span class="err">Διάλεξε ημερομηνία.</span></div>
+ <div class="f"><label class="vl-label" for="f-end">Έως (αν είναι πολυήμερο)</label><input class="vl-input" type="date" id="f-end" value="${esc(e.endDate)}"></div></div>
+ <div class="two"><div class="f"><label class="vl-label" for="f-st">Ώρα έναρξης</label><input class="vl-input" type="time" id="f-st" value="${esc(e.start)}"></div>
+ <div class="f"><label class="vl-label" for="f-et">Ώρα λήξης</label><input class="vl-input" type="time" id="f-et" value="${esc(e.end)}"></div></div>
+ <div class="two"><div class="f"><label class="vl-label" for="f-venue">Χώρος</label><input class="vl-input" id="f-venue" value="${esc(e.venue)}" placeholder="π.χ. Μέγαρο Μουσικής"></div>
+ <div class="f"><label class="vl-label" for="f-city">Πόλη</label><input class="vl-input" id="f-city" value="${esc(e.city)}" placeholder="Αθήνα"></div></div>
+ <div class="f"><span class="vl-label">Πώς συμμετέχουμε</span><div class="chips" id="f-roles">${ROLES.map(([k,n])=>`<button type="button" class="chip" data-role="${k}" aria-pressed="${(e.roles||[]).includes(k)}">${ic(k,16)}${n}</button>`).join('')}</div></div>
+ <div class="f"><label class="vl-label" for="f-pres">Υλικό παρουσίασης</label><select class="vl-input" id="f-pres">${[['none','Δεν χρειάζεται'],['needed','Χρειάζεται παρουσίαση'],['progress','Σε εξέλιξη'],['ready','Έτοιμη']].map(([k,n])=>`<option value="${k}"${(e.pres||'none')===k?' selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="f"><label class="vl-label" for="f-team">Ποιοι αναλαμβάνουν</label><input class="vl-input" id="f-team" value="${esc(e.team)}" placeholder="π.χ. Μαρία (ομιλία), Νίκος (περίπτερο)"></div>
+ <div class="f"><label class="vl-label" for="f-link">Link του event</label><input class="vl-input" id="f-link" type="url" value="${esc(e.link)}" placeholder="https://"></div>
+ <div class="f"><label class="vl-label" for="f-notes">Σημειώσεις</label><textarea class="vl-input" id="f-notes" rows="3" placeholder="Τι χρειάζεται: roll-up, φυλλάδια, demo…">${esc(e.notes)}</textarea></div>
+ <div class="f"><span class="vl-label">Εικόνα (λογότυπο ή αφίσα του event)</span><div class="upl"><div class="pv" id="f-pv" style="${okUrl(draftImg)?`background-image:${cssUrl(draftImg)}`:''}"></div><label class="vl-btn vl-btn--secondary" style="cursor:pointer">Ανέβασμα εικόνας<input type="file" id="f-img" accept="image/*" hidden></label><button type="button" class="vl-btn vl-btn--ghost" id="f-rm"${draftImg?'':' hidden'}>Αφαίρεση</button></div></div>
+ <div class="acts"><button type="button" class="vl-btn vl-btn--ghost" data-close>Άκυρο</button><span class="sp"></span><button class="vl-btn vl-btn--primary" id="f-save">Αποθήκευση</button></div></form>`;
+ $('#scrim').classList.add('open');$('#f-title').focus();
+ $('#f-roles').onclick=ev=>{const b=ev.target.closest('[data-role]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+ const fi=$('#f-img');fi.onchange=async()=>{const f=fi.files[0];if(!f)return;if(f.size>5*1024*1024){toast('Η εικόνα ξεπερνά τα 5 MB.');return}
+  toast('Ανέβασμα εικόνας…');const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const path=`${me}/${Date.now()}.${ext}`;const {error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});
+  if(error){toast('Δεν ανέβηκε η εικόνα. Δοκίμασε ξανά.');return}
+  draftImg=sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;$('#f-pv').style.backgroundImage=cssUrl(draftImg);$('#f-rm').hidden=false;toast('Η εικόνα ανέβηκε.')};
+ $('#f-rm').onclick=()=>{draftImg='';$('#f-pv').style.backgroundImage='';$('#f-rm').hidden=true};
+ $('#form').onsubmit=async ev=>{ev.preventDefault();const v=k=>$('#f-'+k).value.trim();let bad=false;
+  for(const k of['title','date']){const el=$('#f-'+k);el.classList.toggle('is-error',!v(k));if(!v(k))bad=true}if(bad)return;
+  const link=v('link');const data={title:v('title'),date:v('date'),endDate:v('end')>v('date')?v('end'):'',start:v('st'),end:v('et'),venue:v('venue'),city:v('city'),
+   roles:[...document.querySelectorAll('#f-roles [aria-pressed=true]')].map(b=>b.dataset.role),pres:v('pres'),team:v('team'),link:okUrl(link)?link:'',notes:$('#f-notes').value.trim(),imageUrl:draftImg};
+  $('#f-save').disabled=true;
+  const q=id?sb.from('events').update(toRow(data)).eq('id',id):sb.from('events').insert({...toRow(data),created_by:me});
+  const {error}=await q;
+  if(error){$('#f-save').disabled=false;toast('Δεν αποθηκεύτηκε: '+(error.message||'δοκίμασε ξανά.'));return}
+  close();toast(id?'Το event ενημερώθηκε.':'Το event προστέθηκε για όλους.');sel=data.date;const p=parse(data.date);cursor=new Date(p.getFullYear(),p.getMonth(),1);await loadAll()}}
+
+function confirmDel(id){const e=events.find(x=>x.id===id);if(!e)return;openId=null;
+ $('#modal').innerHTML=`<div class="mbody"><h2 style="margin-top:0;font-size:24px">Διαγραφή event;</h2><p style="color:var(--color-text-secondary)">Το «${esc(e.title)}» θα φύγει από το ημερολόγιο για όλη την ομάδα. Δεν αναιρείται.</p><div class="acts"><button class="vl-btn vl-btn--ghost" data-close>Άκυρο</button><span class="sp"></span><button class="vl-btn vl-btn--danger" id="do-del">Διαγραφή</button></div></div>`;
+ $('#do-del').onclick=async()=>{const {error}=await sb.from('events').delete().eq('id',id);if(error){toast('Δεν διαγράφηκε. Δοκίμασε ξανά.');return}close();toast('Το event διαγράφηκε.');await loadAll()}}
+
+async function toggleRsvp(id){const q=mine[id]?sb.from('rsvp').delete().eq('event_id',id).eq('user_id',me):sb.from('rsvp').insert({event_id:id,user_id:me,email:myEmail});
+ const {error}=await q;if(error){toast('Δεν αποθηκεύτηκε η δήλωση.');return}await loadAll()}
+
+const close=()=>{openId=null;$('#scrim').classList.remove('open')};
+
+/* ---------- data ---------- */
+async function loadAll(){
+ const [ev,rs]=await Promise.all([sb.from('events').select('*').order('date'),sb.from('rsvp').select('event_id,user_id,email')]);
+ if(ev.error){$('#status').textContent='Δεν ήταν δυνατή η φόρτωση των events. Έχεις πρόσβαση με αυτό το email;';return}
+ $('#status').textContent='';events=ev.data.map(fromRow);
+ const map={},my={};for(const r of rs.data||[]){(map[r.event_id]=map[r.event_id]||[]).push(r.email);if(r.user_id===me)my[r.event_id]=true}rsvps=map;mine=my;
+ render();if(openId&&$('#scrim').classList.contains('open'))openDetail(openId)}
+let rt=null,reloadT=null;
+function subscribe(){if(rt)return;const soon=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,300)};
+ rt=sb.channel('vl-events').on('postgres_changes',{event:'*',schema:'public',table:'events'},soon).on('postgres_changes',{event:'*',schema:'public',table:'rsvp'},soon).subscribe()}
+
+async function startSession(session){
+ if(!session){me=null;$('#login').hidden=false;$('#app').hidden=true;$('#logout').hidden=true;$('#who').textContent='';$('#next').innerHTML='';return}
+ me=session.user.id;myEmail=session.user.email||'';
+ $('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;$('#who').textContent=myEmail;
+ render();await loadAll();subscribe()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{const t=ev.target;
+ const o=t.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
+ const d=t.closest('[data-day]');if(d){sel=d.dataset.day;const p=parse(sel);if(p.getMonth()!==cursor.getMonth())cursor=new Date(p.getFullYear(),p.getMonth(),1);renderMonth();return}
+ const f=t.closest('[data-f]');if(f){const k=f.dataset.f;filter.has(k)?filter.delete(k):filter.add(k);render();return}
+ if(t.closest('[data-close]')||t===$('#scrim')){close();return}
+ const e=t.closest('[data-edit]');if(e){openForm(e.dataset.edit);return}
+ const x=t.closest('[data-del]');if(x){confirmDel(x.dataset.del);return}
+ const i=t.closest('[data-ics]');if(i){const ev1=events.find(z=>z.id===i.dataset.ics);if(ev1)saveIcs([ev1],(ev1.title||'event').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)+'.ics');return}
+ const r=t.closest('[data-rsvp]');if(r){toggleRsvp(r.dataset.rsvp)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+$('#prev').onclick=()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);renderMonth()};
+$('#nextm').onclick=()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);renderMonth()};
+$('#today').onclick=()=>{cursor=new Date(now.getFullYear(),now.getMonth(),1);sel=TODAY;renderMonth()};
+$('#add').onclick=()=>openForm(null);
+$('#icsall').onclick=()=>saveIcs(sorted(visible().filter(e=>endOf(e)>=TODAY)),'voice-logica-events.ics');
+$('#past').onchange=renderList;
+const setView=v=>{view=v;$('#tab-month').setAttribute('aria-selected',v==='month');$('#tab-list').setAttribute('aria-selected',v==='list');$('#v-month').hidden=v!=='month';$('#v-list').hidden=v!=='list';if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()};
+$('#tab-month').onclick=()=>setView('month');$('#tab-list').onclick=()=>setView('list');
+if(location.hash==='#list')setView('list');
+
+$('#lform').onsubmit=async ev=>{ev.preventDefault();const el=$('#l-email');const email=el.value.trim();const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+ el.classList.toggle('is-error',!ok);if(!ok)return;
+ const dom=(CFG.ALLOWED_EMAIL_DOMAIN||'').trim().toLowerCase();
+ if(dom&&!email.toLowerCase().endsWith('@'+dom)){$('#l-msg').textContent=`Η σύνδεση γίνεται μόνο με email @${dom}.`;return}
+ $('#l-send').disabled=true;$('#l-msg').textContent='Αποστολή…';
+ const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+ $('#l-send').disabled=false;$('#l-msg').textContent=error?'Δεν στάλθηκε: '+error.message:'Έλεγξε το email σου και πάτα το link σύνδεσης. Μπορείς να κλείσεις αυτή τη σελίδα.'};
+$('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+if(!sb){$('#login').hidden=false;$('#lform').innerHTML='<h2 style="font-size:24px;line-height:32px;margin-bottom:8px">Λείπει η ρύθμιση</h2><p style="color:var(--color-text-secondary);margin:0">Συμπλήρωσε το αρχείο <code>config.js</code> με το Project URL και το anon key του Supabase (βλ. README).</p>'}
+else{sb.auth.getSession().then(({data})=>startSession(data.session));
+ sb.auth.onAuthStateChange((evt,session)=>{if(evt==='SIGNED_IN'&&!me)startSession(session);if(evt==='SIGNED_OUT')startSession(null)})}
+}
+</script>
+</body>
+</html>
