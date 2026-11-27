@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Σύνδεση · Voice Logica Events</title>
+<meta name="theme-color" content="#2e2e3a">
+<link rel="icon" type="image/png" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f9,#1c1c24);--surface:light-dark(#fff,#2e2e3a);--border:light-dark(#e4e3ea,#3e3e4c);--ctl:light-dark(#cfceda,#3e3e4c);--text:light-dark(#2e2e3a,#f5f5f7);--muted:light-dark(#464555,#aba9bb);--primary:light-dark(#3366ff,#6186ff);--onp:light-dark(#fff,#0d1530)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:24px 16px}
+.card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 28px;box-shadow:0 4px 12px rgba(46,46,58,.08)}
+.mark{display:flex;gap:4px;align-items:center;height:40px;margin-bottom:20px}.mark i{display:block;width:6px;border-radius:3px;background:#3366ff}
+h1{font:600 24px/32px "Space Grotesk",sans-serif;margin:0 0 8px}
+p{color:var(--muted);margin:0 0 20px;font-size:15px}
+label{display:block;font:500 13px/18px Inter,sans-serif;margin-bottom:4px}
+input{width:100%;font:16px/22px Inter,sans-serif;color:var(--text);background:var(--surface);border:1px solid var(--ctl);border-radius:10px;padding:10px 12px;margin-bottom:16px;min-height:44px}
+input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(51,102,255,.18)}
+.btn{display:flex;width:100%;justify-content:center;align-items:center;min-height:46px;border-radius:10px;border:1px solid transparent;font:500 15px Inter,sans-serif;cursor:pointer}
+.primary{background:var(--primary);color:var(--onp)}.primary:hover{background:#2850cc;color:#fff}
+.ghost{background:transparent;color:var(--muted);margin-top:8px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.box{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:14px;color:var(--muted)}
+.box strong{color:var(--text)}
+.msg{font-size:14px;color:#ee003b;min-height:20px;margin:8px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="mark" aria-hidden="true"><i style="height:14px"></i><i style="height:29px"></i><i style="height:40px"></i><i style="height:29px"></i><i style="height:14px"></i></div>
+
+  <section id="v-load"><h1>Μια στιγμή…</h1><p>Φόρτωση αιτήματος σύνδεσης.</p></section>
+
+  <form id="v-login" hidden novalidate>
+    <h1>Σύνδεση</h1>
+    <p>Συνδέσου με το email και τον κωδικό του ημερολογίου Voice Logica Events, για να δώσεις πρόσβαση στο <strong id="cname1">AI βοηθό σου</strong>.</p>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+    <label for="pass">Κωδικός</label><input id="pass" type="password" autocomplete="current-password">
+    <button class="btn primary" id="login">Σύνδεση</button>
+    <p class="msg" id="lmsg"></p>
+  </form>
+
+  <section id="v-consent" hidden>
+    <h1>Να δοθεί πρόσβαση;</h1>
+    <p>Το <strong id="cname2"></strong> ζητά πρόσβαση στο ημερολόγιο events της Voice Logica, ως <strong id="who"></strong>.</p>
+    <div class="box">Θα μπορεί να <strong>βλέπει, προσθέτει, αλλάζει και σβήνει events</strong> για λογαριασμό σου. Μπορείς να ανακαλέσεις την πρόσβαση όποτε θέλεις από τις ρυθμίσεις του AI βοηθού.</div>
+    <button class="btn primary" id="approve">Επιτρέπω</button>
+    <button class="btn ghost" id="deny">Όχι</button>
+    <button class="btn ghost" id="other">Σύνδεση με άλλο λογαριασμό</button>
+    <p class="msg" id="cmsg"></p>
+  </section>
+
+  <section id="v-error" hidden><h1>Κάτι δεν πήγε καλά</h1><p id="emsg"></p></section>
+</main>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const show = (id) => { for (const v of ["v-load","v-login","v-consent","v-error"]) $("#"+v).hidden = v !== id; };
+const fail = (t) => { $("#emsg").textContent = t; show("v-error"); };
+const CFG = window.VL_CONFIG || {};
+const id = new URLSearchParams(location.search).get("authorization_id");
+const sb = window.supabase && CFG.SUPABASE_URL ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+
+async function details() {
+  const { data, error } = await sb.auth.oauth.getAuthorizationDetails(id);
+  if (error) return fail("Το αίτημα σύνδεσης δεν βρέθηκε ή έληξε. Ξεκίνα ξανά τη σύνδεση από το ChatGPT ή το Claude. (" + error.message + ")");
+  if (!data.authorization_id && data.redirect_url) { location.assign(data.redirect_url); return; }
+  const name = (data.client && (data.client.name || data.client.client_name)) || "AI βοηθός";
+  $("#cname2").textContent = name;
+  const { data: u } = await sb.auth.getUser();
+  $("#who").textContent = u && u.user ? u.user.email : "";
+  show("v-consent");
+}
+
+async function start() {
+  if (!sb) return fail("Λείπει η ρύθμιση (config.js).");
+  if (!id) return fail("Αυτή η σελίδα ανοίγει μόνο όταν συνδέεις το ημερολόγιο σε ChatGPT ή Claude.");
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { show("v-login"); $("#email").focus(); return; }
+  await details();
+}
+
+$("#v-login").onsubmit = async (e) => {
+  e.preventDefault();
+  const email = $("#email").value.trim(), password = $("#pass").value;
+  if (!email || !password) { $("#lmsg").textContent = "Συμπλήρωσε email και κωδικό."; return; }
+  $("#login").disabled = true; $("#lmsg").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $("#login").disabled = false;
+  if (error) { $("#lmsg").textContent = /invalid/i.test(error.message) ? "Λάθος email ή κωδικός." : error.message; return; }
+  show("v-load"); await details();
+};
+$("#approve").onclick = async () => {
+  $("#approve").disabled = true; $("#cmsg").textContent = "";
+  const { error } = await sb.auth.oauth.approveAuthorization(id);
+  if (error) { $("#approve").disabled = false; $("#cmsg").textContent = error.message; }
+};
+$("#deny").onclick = async () => {
+  const { error } = await sb.auth.oauth.denyAuthorization(id);
+  if (error) $("#cmsg").textContent = error.message;
+};
+$("#other").onclick = async () => { await sb.auth.signOut(); show("v-login"); };
+start().catch((e) => fail(String(e && e.message || e)));
+}
+</script>
+</body>
+</html>
