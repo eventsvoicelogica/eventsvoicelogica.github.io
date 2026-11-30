@@ -234,6 +234,36 @@ form .f{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
 .ev:hover .d::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--color-primary);border-radius:2px}
 @media(max-width:600px){.lockup{height:28px}.wave{display:none}.next .img .mark{width:42px}}
 @media(prefers-reduced-motion:reduce){.mark .b,.lockup .b,.wave i,.loader .mark .b{animation:none!important}}
+
+/* ---------- event detail blocks ---------- */
+.rt{background:var(--tag-neutral-bg);border-color:var(--color-border);color:var(--color-text)}
+.rt svg{flex:none}
+.rt-booth svg{color:var(--c-booth)}.rt-panel svg{color:var(--c-panel)}.rt-pres svg{color:var(--primary-500)}.rt-visit svg{color:var(--c-visit)}
+.rt-talk{background:var(--tag-primary-bg);color:var(--tag-primary-text);border-color:transparent}
+.rt-award{background:var(--tag-danger-bg);color:var(--tag-danger-text);border-color:transparent}
+.when{display:flex;align-items:center;gap:8px;color:var(--color-text-secondary);margin:0 0 14px;font-size:15px}
+.when svg{color:var(--color-text-muted)}
+.cta{width:100%;justify-content:center;margin:0 0 6px;min-height:48px;font-size:15px}
+.blk{border:1px solid var(--color-border);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--color-surface)}
+.blk p{margin:6px 0 0;color:var(--color-text);font-size:15px;line-height:1.45}
+.blk .s{color:var(--color-text-secondary);font-size:14px;display:flex;gap:6px;align-items:flex-start}
+.blk .s:empty{display:none}
+.bh{display:flex;align-items:center;gap:8px;font:600 12px/16px var(--font-body);color:var(--color-text-secondary);text-transform:none}
+.bh svg{width:17px;height:17px;color:var(--color-primary)}
+.bt{margin-left:auto;font:600 15px/20px var(--font-display);color:var(--color-text)}
+.blk-talk{background:var(--tag-primary-bg);border-color:transparent}
+.blk-talk .bh,.blk-talk .bh svg{color:var(--tag-primary-text)}
+.blk .q{font:600 17px/1.35 var(--font-display);margin:8px 0 4px}
+.blk .big{font:600 24px/1.1 var(--font-display);margin-top:6px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 10px}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mini .vl-btn{min-height:40px;padding:8px 12px}
+details.xmore{border:1px dashed var(--color-border-control);border-radius:12px;padding:10px 12px;margin-bottom:16px}
+details.xmore summary{cursor:pointer;font:500 14px var(--font-body);color:var(--color-primary);min-height:28px}
+details.xmore[open] summary{margin-bottom:12px}
+@media(max-width:600px){.mini .vl-btn{flex:1 1 0;justify-content:center}}
+.fchip svg{flex:none;color:var(--c-visit)}.fc-booth svg{color:var(--c-booth)}.fc-talk svg{color:var(--primary-500)}.fc-panel svg{color:var(--c-panel)}.fc-pres svg{color:var(--c-pres)}.fc-award svg{color:var(--accent-500)}
+.chip[aria-pressed=true] svg{color:currentColor}
+.blk .s svg{flex:none;margin-top:3px;color:var(--color-text-muted)}
 </style>
 </head>
 <body>
@@ -316,7 +346,11 @@ team:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 
 notes:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',
 link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
-check:'<path d="M5 12l5 5 9-10"/>'};
+check:'<path d="M5 12l5 5 9-10"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+car:'<path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2M19 16v2M3 11h18"/><circle cx="8" cy="13.5" r=".8"/><circle cx="16" cy="13.5" r=".8"/>',
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+ticket:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>'};
 const ic=(k,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const MARK='<svg class="mark" viewBox="-2 -2 44.1 48.7" aria-hidden="true"><rect class="b" style="--i:0" x="0.0" y="14.20" width="4.6" height="16.3" rx="2.3"/><rect class="b" style="--i:1" x="8.9" y="5.40" width="4.6" height="33.9" rx="2.3"/><rect class="b" style="--i:2" x="17.8" y="0.00" width="4.6" height="44.7" rx="2.3"/><rect class="b" style="--i:3" x="26.7" y="5.40" width="4.6" height="33.9" rx="2.3"/><rect class="b" style="--i:4" x="35.5" y="14.20" width="4.6" height="16.3" rx="2.3"/></svg>';
 const ROLES=[['booth','Περίπτερο'],['talk','Ομιλία'],['panel','Πάνελ'],['pres','Παρουσίαση'],['award','Βράβευση'],['visit','Επίσκεψη']];
@@ -334,8 +368,8 @@ const configured=CFG.SUPABASE_URL&&!/YOUR-PROJECT/.test(CFG.SUPABASE_URL)&&CFG.S
 const sb=configured&&window.supabase?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
 const BUCKET='event-images';
 let me=null,myEmail='',events=[],rsvps={},mine={};
-const fromRow=r=>({id:r.id,title:r.title||'',date:r.date||'',endDate:r.end_date||'',start:r.start_time||'',end:r.end_time||'',venue:r.venue||'',city:r.city||'',roles:r.roles||[],pres:r.pres||'none',team:r.team||'',link:r.link||'',notes:r.notes||'',imageUrl:r.image_url||''});
-const toRow=e=>({title:e.title,date:e.date,end_date:e.endDate||null,start_time:e.start||null,end_time:e.end||null,venue:e.venue||null,city:e.city||null,roles:e.roles,pres:e.pres,team:e.team||null,link:e.link||null,notes:e.notes||null,image_url:e.imageUrl||null,updated_by:me,updated_at:new Date().toISOString()});
+const fromRow=r=>({id:r.id,title:r.title||'',date:r.date||'',endDate:r.end_date||'',start:r.start_time||'',end:r.end_time||'',venue:r.venue||'',city:r.city||'',roles:r.roles||[],pres:r.pres||'none',team:r.team||'',link:r.link||'',notes:r.notes||'',imageUrl:r.image_url||'',address:r.address||'',registerUrl:r.register_url||'',arrive:r.arrive_time||'',talkTitle:r.talk_title||'',talkSpeaker:r.talk_speaker||'',talkTime:r.talk_time||'',talkRoom:r.talk_room||'',booth:r.booth_info||'',parking:r.parking||''});
+const toRow=e=>({title:e.title,date:e.date,end_date:e.endDate||null,start_time:e.start||null,end_time:e.end||null,venue:e.venue||null,city:e.city||null,roles:e.roles,pres:e.pres,team:e.team||null,link:e.link||null,notes:e.notes||null,image_url:e.imageUrl||null,address:e.address||null,register_url:e.registerUrl||null,arrive_time:e.arrive||null,talk_title:e.talkTitle||null,talk_speaker:e.talkSpeaker||null,talk_time:e.talkTime||null,talk_room:e.talkRoom||null,booth_info:e.booth||null,parking:e.parking||null,updated_by:me,updated_at:new Date().toISOString()});
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -352,19 +386,22 @@ const visible=()=>events.filter(e=>!filter.size||(e.roles||[]).some(r=>filter.ha
 const sorted=a=>a.slice().sort((x,y)=>(x.date+(x.start||'')).localeCompare(y.date+(y.start||'')));
 const dateLabel=e=>{const d=parse(e.date);let s=`${WDL[d.getDay()]} ${d.getDate()} ${MGEN[d.getMonth()]}`;if(e.endDate&&e.endDate>e.date){const d2=parse(e.endDate);s+=` – ${d2.getDate()} ${MGEN[d2.getMonth()]}`}return s};
 const timeLabel=e=>e.start?(e.start+(e.end?`–${e.end}`:'')):'Όλη μέρα';
-const tagsHtml=e=>(e.roles||[]).map(r=>`<span class="vl-tag vl-tag--neutral" style="color:var(--color-text)"><span class="dot" style="background:var(--c-${r})"></span>${esc(RN[r]||r)}</span>`).join('')+(e.pres&&PRES[e.pres]&&PRES[e.pres][1]?`<span class="vl-tag vl-tag--${PRES[e.pres][0]}">${esc(PRES[e.pres][1])}</span>`:'');
+const tagsHtml=e=>(e.roles||[]).map(r=>`<span class="vl-tag rt rt-${r}">${ic(r,14)}${esc(RN[r]||r)}${r==='talk'&&e.talkTime?' · '+esc(e.talkTime.replace(/^περίπου\s*/i,'~')):''}</span>`).join('')+(e.pres&&PRES[e.pres]&&PRES[e.pres][1]?`<span class="vl-tag vl-tag--${PRES[e.pres][0]}">${esc(PRES[e.pres][1])}</span>`:'');
+const place=e=>[e.venue,e.address||e.city].filter(Boolean).join(', ');
+const mapsUrl=e=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place(e));
+const parkUrl=e=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('parking κοντά σε '+place(e));
 const toast=t=>{const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3500)};
 const nameOf=email=>String(email||'').split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||'Συνάδελφος';
 
 /* ---------- calendar links + .ics ---------- */
 const gStamp=(date,time)=>date.replace(/-/g,'')+(time?'T'+time.replace(':','')+'00':'');
 const addMin=(date,time,min)=>{const [h,m]=time.split(':').map(Number);const d=parse(date);d.setHours(h,m+min);return [ymd(d),`${pad(d.getHours())}:${pad(d.getMinutes())}`]};
-function desc(e){const L=[];if(e.roles?.length)L.push('Συμμετοχή: '+e.roles.map(r=>RN[r]).join(', '));if(e.pres&&PRES[e.pres][1])L.push(PRES[e.pres][1]);if(e.team)L.push('Ομάδα: '+e.team);if(e.notes)L.push(e.notes);if(okUrl(e.link))L.push(e.link);L.push('Voice Logica · Ημερολόγιο ομάδας');return L.join('\n')}
+function desc(e){const L=[];if(e.roles?.length)L.push('Συμμετοχή: '+e.roles.map(r=>RN[r]).join(', '));if(e.talkTitle)L.push('Ομιλία'+(e.talkTime?' ('+e.talkTime+(e.talkRoom?', '+e.talkRoom:'')+')':'')+': «'+e.talkTitle+'»'+(e.talkSpeaker?' – '+e.talkSpeaker:''));if(e.arrive)L.push('Άφιξη ομάδας: '+e.arrive);if(e.booth)L.push('Περίπτερο: '+e.booth);if(okUrl(e.registerUrl))L.push('Εγγραφή: '+e.registerUrl);if(e.pres&&PRES[e.pres][1])L.push(PRES[e.pres][1]);if(e.team)L.push('Ομάδα: '+e.team);if(e.notes)L.push(e.notes);if(okUrl(e.link))L.push(e.link);L.push('Voice Logica · Ημερολόγιο ομάδας');return L.join('\n')}
 function times(e){if(!e.start){const n=parse(endOf(e));n.setDate(n.getDate()+1);return {allDay:true,s:e.date,eD:ymd(n)}}
  let eDate=endOf(e),eTime=e.end;if(!eTime){[eDate,eTime]=addMin(e.date,e.start,120);if(e.endDate)eDate=e.endDate}return {allDay:false,s:e.date,st:e.start,eD:eDate,et:eTime}}
 function gcal(e){const t=times(e);const dates=t.allDay?`${gStamp(t.s)}/${gStamp(t.eD)}`:`${gStamp(t.s,t.st)}/${gStamp(t.eD,t.et)}`;
- const p=new URLSearchParams({action:'TEMPLATE',text:e.title||'Event',dates,details:desc(e),location:[e.venue,e.city].filter(Boolean).join(', '),ctz:'Europe/Athens'});return 'https://calendar.google.com/calendar/render?'+p}
-function outlook(e){const t=times(e);const p=new URLSearchParams({subject:e.title||'Event',body:desc(e),location:[e.venue,e.city].filter(Boolean).join(', '),path:'/calendar/action/compose',rru:'addevent'});
+ const p=new URLSearchParams({action:'TEMPLATE',text:e.title||'Event',dates,details:desc(e),location:place(e),ctz:'Europe/Athens'});return 'https://calendar.google.com/calendar/render?'+p}
+function outlook(e){const t=times(e);const p=new URLSearchParams({subject:e.title||'Event',body:desc(e),location:place(e),path:'/calendar/action/compose',rru:'addevent'});
  if(t.allDay){p.set('startdt',t.s);p.set('enddt',t.eD);p.set('allday','true')}else{p.set('startdt',`${t.s}T${t.st}:00`);p.set('enddt',`${t.eD}T${t.et}:00`)}return 'https://outlook.office.com/calendar/0/deeplink/compose?'+p}
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
 const fold=l=>{const out=[];while(l.length>73){out.push(l.slice(0,73));l=' '+l.slice(73)}out.push(l);return out.join('\r\n')};
@@ -389,7 +426,7 @@ function renderNext(){const up=sorted(events.filter(e=>endOf(e)>=TODAY));const e
  const days=Math.round((parse(e.date)-parse(TODAY))/864e5);
  const cd=days<=0?'Σήμερα':days===1?'Αύριο':`Σε ${days} ημέρες`;
  el.innerHTML=`<button class="next" data-open="${esc(e.id)}"><div class="img" style="${img(e)?`background-image:${cssUrl(img(e))}`:''}">${img(e)?'':MARK}</div><div class="body"><small>Επόμενο event · <span class="countdown">${cd}</span></small><h2>${esc(e.title)}</h2><div class="meta">${esc(dateLabel(e))} · ${esc(timeLabel(e))}${e.venue||e.city?' · '+esc([e.venue,e.city].filter(Boolean).join(', ')):''}</div><div class="tags">${(e.roles||[]).map(r=>`<span class="vl-tag" style="background:rgba(255,255,255,.08);color:#f5f5f7"><span class="dot" style="background:${r==='talk'?'#f5f5f7':`var(--c-${r})`}"></span>${esc(RN[r])}</span>`).join('')}</div></div></button>`}
-function renderFilters(){$('#filters').innerHTML=ROLES.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filter.has(k)}"><span class="dot" style="background:var(--c-${k})"></span>${n}</button>`).join('')}
+function renderFilters(){$('#filters').innerHTML=ROLES.map(([k,n])=>`<button class="chip fchip fc-${k}" data-f="${k}" aria-pressed="${filter.has(k)}">${ic(k,16)}${n}</button>`).join('')}
 function renderMonth(){const y=cursor.getFullYear(),m=cursor.getMonth();$('#mtitle').textContent=`${MONTHS[m]} ${y}`;
  const first=new Date(y,m,1),off=(first.getDay()+6)%7,start=new Date(y,m,1-off);const ev=visible();let h=WD.map(w=>`<div class="wd">${w}</div>`).join('');
  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);const de=sorted(ev.filter(e=>onDay(e,k)));
@@ -412,12 +449,15 @@ let openId=null;
 function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id;const people=rsvps[e.id]||[];const going=!!mine[e.id];
  $('#modal').innerHTML=`<span class="grab"></span><div class="hero" style="${img(e)?`background-image:${cssUrl(img(e))}`:''}">${img(e)?'':MARK}</div>
  <div class="mbody"><div class="tags">${tagsHtml(e)}</div><h2>${esc(e.title)}</h2>
+ <p class="when">${ic('cal',16)}${esc(dateLabel(e))} · ${esc(timeLabel(e))}</p>
+ ${okUrl(e.registerUrl)?`<a class="vl-btn vl-btn--primary cta" href="${esc(e.registerUrl)}" target="_blank" rel="noopener">${ic('ticket')}Κάνε εγγραφή</a>`:''}
+ ${e.talkTitle||e.talkTime?`<section class="blk blk-talk"><div class="bh">${ic('talk')}Ομιλία${e.talkTime?`<span class="bt">${esc(e.talkTime)}</span>`:''}</div>${e.talkTitle?`<p class="q">«${esc(e.talkTitle)}»</p>`:''}<p class="s">${esc([e.talkSpeaker,e.talkRoom].filter(Boolean).join(' · '))}</p></section>`:''}
+ ${e.arrive||e.booth||(e.roles||[]).includes('booth')?`<div class="duo">${e.arrive?`<section class="blk"><div class="bh">${ic('clock')}Άφιξη ομάδας</div><p class="big">${esc(e.arrive)}</p></section>`:''}${e.booth||(e.roles||[]).includes('booth')?`<section class="blk"><div class="bh">${ic('booth')}Περίπτερο</div><p>${esc(e.booth||'Ναι')}</p></section>`:''}</div>`:''}
+ ${e.venue||e.city||e.address?`<section class="blk"><div class="bh">${ic('pin')}Τοποθεσία</div><p><strong>${esc(e.venue||e.city)}</strong>${e.address?`<br>${esc(e.address)}`:(e.venue&&e.city?`<br>${esc(e.city)}`:'')}</p>${e.parking?`<p class="s">${ic('car',14)} ${esc(e.parking)}</p>`:''}<div class="mini"><a class="vl-btn vl-btn--secondary" href="${mapsUrl(e)}" target="_blank" rel="noopener">${ic('map')}Χάρτης</a><a class="vl-btn vl-btn--secondary" href="${parkUrl(e)}" target="_blank" rel="noopener">${ic('car')}Parking κοντά</a></div></section>`:''}
  <div class="rows">
- <div class="row">${ic('cal')}<div><strong>${esc(dateLabel(e))}</strong><br>${esc(timeLabel(e))}</div></div>
- ${e.venue||e.city?`<div class="row">${ic('pin')}<div>${esc([e.venue,e.city].filter(Boolean).join(', '))}</div></div>`:''}
  ${e.team?`<div class="row">${ic('team')}<div><strong>Ποιοι αναλαμβάνουν:</strong> ${esc(e.team)}</div></div>`:''}
  ${e.notes?`<div class="row">${ic('notes')}<div style="white-space:pre-wrap">${esc(e.notes)}</div></div>`:''}
- ${okUrl(e.link)?`<div class="row">${ic('link')}<div><a href="${esc(e.link)}" target="_blank" rel="noopener" style="color:var(--color-primary);overflow-wrap:anywhere">${esc(e.link)}</a></div></div>`:''}
+ ${okUrl(e.link)?`<div class="row">${ic('link')}<div><a href="${esc(e.link)}" target="_blank" rel="noopener" style="color:var(--color-primary)">Πληροφορίες &amp; πρόγραμμα ↗</a></div></div>`:''}
  <div class="row">${ic('check')}<div>${people.length?`<div class="who">${people.map(p=>`<span class="vl-tag vl-tag--primary">${esc(nameOf(p))}</span>`).join('')}</div>`:'Κανείς δεν έχει δηλώσει ακόμα ότι θα είναι εκεί.'}</div></div>
  </div>
  <div class="acts">
@@ -446,6 +486,17 @@ function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=
  <div class="f"><label class="vl-label" for="f-pres">Υλικό παρουσίασης</label><select class="vl-input" id="f-pres">${[['none','Δεν χρειάζεται'],['needed','Χρειάζεται παρουσίαση'],['progress','Σε εξέλιξη'],['ready','Έτοιμη']].map(([k,n])=>`<option value="${k}"${(e.pres||'none')===k?' selected':''}>${n}</option>`).join('')}</select></div>
  <div class="f"><label class="vl-label" for="f-team">Ποιοι αναλαμβάνουν</label><input class="vl-input" id="f-team" value="${esc(e.team)}" placeholder="π.χ. Μαρία (ομιλία), Νίκος (περίπτερο)"></div>
  <div class="f"><label class="vl-label" for="f-link">Link του event</label><input class="vl-input" id="f-link" type="url" value="${esc(e.link)}" placeholder="https://"></div>
+ <details class="xmore"${e.registerUrl||e.address||e.arrive||e.talkTitle||e.talkTime||e.booth||e.parking?' open':''}><summary>Ομιλία, τοποθεσία, εγγραφή, άφιξη</summary>
+ <div class="f"><label class="vl-label" for="f-reg">Link εγγραφής</label><input class="vl-input" id="f-reg" type="url" value="${esc(e.registerUrl)}" placeholder="https://"></div>
+ <div class="two"><div class="f"><label class="vl-label" for="f-arrive">Ώρα άφιξης ομάδας</label><input class="vl-input" id="f-arrive" value="${esc(e.arrive)}" placeholder="π.χ. 08:30"></div>
+ <div class="f"><label class="vl-label" for="f-booth">Περίπτερο</label><input class="vl-input" id="f-booth" value="${esc(e.booth)}" placeholder="π.χ. Περίπτερο 12, όλη μέρα"></div></div>
+ <div class="f"><label class="vl-label" for="f-ttitle">Τίτλος ομιλίας</label><input class="vl-input" id="f-ttitle" value="${esc(e.talkTitle)}"></div>
+ <div class="two"><div class="f"><label class="vl-label" for="f-tspk">Ομιλητής</label><input class="vl-input" id="f-tspk" value="${esc(e.talkSpeaker)}"></div>
+ <div class="f"><label class="vl-label" for="f-ttime">Ώρα ομιλίας</label><input class="vl-input" id="f-ttime" value="${esc(e.talkTime)}" placeholder="π.χ. 15:00–15:20"></div></div>
+ <div class="f"><label class="vl-label" for="f-troom">Αίθουσα / session</label><input class="vl-input" id="f-troom" value="${esc(e.talkRoom)}"></div>
+ <div class="f"><label class="vl-label" for="f-address">Διεύθυνση (για τον χάρτη)</label><input class="vl-input" id="f-address" value="${esc(e.address)}" placeholder="οδός, αριθμός, πόλη"></div>
+ <div class="f"><label class="vl-label" for="f-parking">Parking / πρόσβαση</label><input class="vl-input" id="f-parking" value="${esc(e.parking)}" placeholder="π.χ. Μετρό Ευαγγελισμός, 5' με τα πόδια"></div>
+ </details>
  <div class="f"><label class="vl-label" for="f-notes">Σημειώσεις</label><textarea class="vl-input" id="f-notes" rows="3" placeholder="Τι χρειάζεται: roll-up, φυλλάδια, demo…">${esc(e.notes)}</textarea></div>
  <div class="f"><span class="vl-label">Εικόνα (λογότυπο ή αφίσα του event)</span><div class="upl"><div class="pv" id="f-pv" style="${okUrl(draftImg)?`background-image:${cssUrl(draftImg)}`:''}"></div><label class="vl-btn vl-btn--secondary" style="cursor:pointer">Ανέβασμα εικόνας<input type="file" id="f-img" accept="image/*" hidden></label><button type="button" class="vl-btn vl-btn--ghost" id="f-rm"${draftImg?'':' hidden'}>Αφαίρεση</button></div></div>
  <div class="acts"><button type="button" class="vl-btn vl-btn--ghost" data-close>Άκυρο</button><span class="sp"></span><button class="vl-btn vl-btn--primary" id="f-save">Αποθήκευση</button></div></form>`;
@@ -460,7 +511,7 @@ function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=
  $('#form').onsubmit=async ev=>{ev.preventDefault();const v=k=>$('#f-'+k).value.trim();let bad=false;
   for(const k of['title','date']){const el=$('#f-'+k);el.classList.toggle('is-error',!v(k));if(!v(k))bad=true}if(bad)return;
   const link=v('link');const data={title:v('title'),date:v('date'),endDate:v('end')>v('date')?v('end'):'',start:v('st'),end:v('et'),venue:v('venue'),city:v('city'),
-   roles:[...document.querySelectorAll('#f-roles [aria-pressed=true]')].map(b=>b.dataset.role),pres:v('pres'),team:v('team'),link:okUrl(link)?link:'',notes:$('#f-notes').value.trim(),imageUrl:draftImg};
+   roles:[...document.querySelectorAll('#f-roles [aria-pressed=true]')].map(b=>b.dataset.role),pres:v('pres'),team:v('team'),link:okUrl(link)?link:'',notes:$('#f-notes').value.trim(),imageUrl:draftImg,registerUrl:okUrl(v('reg'))?v('reg'):'',arrive:v('arrive'),booth:v('booth'),talkTitle:v('ttitle'),talkSpeaker:v('tspk'),talkTime:v('ttime'),talkRoom:v('troom'),address:v('address'),parking:v('parking')};
   $('#f-save').disabled=true;
   const q=id?sb.from('events').update(toRow(data)).eq('id',id):sb.from('events').insert({...toRow(data),created_by:me});
   const {error}=await q;
@@ -526,6 +577,8 @@ $('#fab').onclick=()=>openForm(null);
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(dx<0?1:-1),1);renderMonth()}},{passive:true})}
 new MutationObserver(()=>{document.body.style.overflow=$('#scrim').classList.contains('open')?'hidden':''}).observe($('#scrim'),{attributes:true,attributeFilter:['class']});
 
+try{const m=localStorage.getItem('vl_email');if(m)$('#l-email').value=m}catch{}
+const remember=e=>{try{localStorage.setItem('vl_email',e)}catch{}};
 const lEmail=()=>{const el=$('#l-email');const v=el.value.trim();const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);el.classList.toggle('is-error',!ok);return ok?v:null};
 let signup=false;
 const setMode=m=>{signup=m;$('#l-title').textContent=m?'Πρώτη σύνδεση':'Σύνδεση';
@@ -537,12 +590,12 @@ $('#lform').onsubmit=async ev=>{ev.preventDefault();const email=lEmail();const p
  $('#l-send').disabled=true;$('#l-msg').textContent=signup?'Δημιουργία…':'Σύνδεση…';
  if(signup){
   const {data,error}=await sb.auth.signUp({email,password:pw});
-  $('#l-send').disabled=false;
+  $('#l-send').disabled=false;if(!error)remember(email);
   if(error){$('#l-msg').textContent=/already|registered|exists/i.test(error.message)?'Υπάρχει ήδη λογαριασμός με αυτό το email. Πάτα «Έχω ήδη κωδικό» και συνδέσου.':'Δεν έγινε: '+error.message;return}
   if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){$('#l-msg').textContent='Υπάρχει ήδη λογαριασμός με αυτό το email. Πάτα «Έχω ήδη κωδικό» και συνδέσου.';return}
   $('#l-msg').textContent=data&&data.session?'':'Ο λογαριασμός φτιάχτηκε. Αν δεν μπαίνεις αμέσως, ζήτα από τον διαχειριστή να τον ενεργοποιήσει.';return}
  const {error}=await sb.auth.signInWithPassword({email,password:pw});
- $('#l-send').disabled=false;
+ $('#l-send').disabled=false;if(!error)remember(email);
  $('#l-msg').textContent=error?(/invalid/i.test(error.message)?'Λάθος email ή κωδικός. Αν δεν έχεις κωδικό ακόμα, πάτα «Πρώτη φορά εδώ».':(/not confirmed/i.test(error.message)?'Ο λογαριασμός δεν έχει ενεργοποιηθεί ακόμα. Ζήτα από τον διαχειριστή.':'Δεν έγινε σύνδεση: '+error.message)):''};
 $('#chpw').onclick=()=>{openId=null;
  $('#modal').innerHTML=`<form class="mbody" id="pwform" novalidate><span class="grab"></span><h2 style="margin-top:0;font-size:24px">Αλλαγή κωδικού</h2><p style="color:var(--color-text-secondary);margin:0 0 16px">Διάλεξε δικό σου κωδικό, τουλάχιστον 8 χαρακτήρες.</p>
