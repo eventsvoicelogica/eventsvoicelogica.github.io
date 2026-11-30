@@ -264,6 +264,12 @@ details.xmore[open] summary{margin-bottom:12px}
 .fchip svg{flex:none;color:var(--c-visit)}.fc-booth svg{color:var(--c-booth)}.fc-talk svg{color:var(--primary-500)}.fc-panel svg{color:var(--c-panel)}.fc-pres svg{color:var(--c-pres)}.fc-award svg{color:var(--accent-500)}
 .chip[aria-pressed=true] svg{color:currentColor}
 .blk .s svg{flex:none;margin-top:3px;color:var(--color-text-muted)}
+.ev .d.dimg{background:var(--color-bg) center/cover no-repeat;justify-content:flex-end;padding:0;box-shadow:inset 0 0 0 1px var(--color-border)}
+.db{display:block;width:100%;background:rgba(28,28,36,.78);color:#fff;font:600 11px/16px var(--font-body);text-align:center;padding:2px 0;letter-spacing:.02em}
+.ev .d .db b{font:600 13px/16px var(--font-display)}
+.agenda .ev .d.dimg{height:88px}
+.agenda .ev{grid-template-columns:88px minmax(0,1fr)}
+@media(max-width:600px){.agenda .ev{grid-template-columns:72px minmax(0,1fr)}.agenda .ev .d.dimg{height:72px}}
 </style>
 </head>
 <body>
@@ -438,7 +444,8 @@ function renderMonth(){const y=cursor.getFullYear(),m=cursor.getMonth();$('#mtit
  else{const up=sorted(ev.filter(e=>endOf(e)>=TODAY)).slice(0,4);$('#dtitle').textContent='Επόμενα events';
   $('#dlist').innerHTML=(sel!==TODAY?`<p class="note" style="margin:0 0 12px">Κανένα event στις ${d.getDate()} ${MGEN[d.getMonth()]}.</p>`:'')+(up.length?up.map(card).join(''):`<div class="empty">Δεν υπάρχει προγραμματισμένο event. Πάτα «Νέο event» για να προσθέσεις το πρώτο.</div>`)}}
 function card(e){const d=parse(e.date);const go=(rsvps[e.id]||[]).length;
- return `<button class="ev${img(e)?' has-img':''}" data-open="${esc(e.id)}"><div class="d" style="${img(e)?`background-image:linear-gradient(rgba(28,28,36,.35),rgba(28,28,36,.35)),${cssUrl(img(e))}`:''}"><b>${d.getDate()}</b><i>${MSHORT[d.getMonth()]}</i></div><div><h4>${esc(e.title)}</h4><div class="m">${esc(timeLabel(e))}${e.city||e.venue?' · '+esc(e.city||e.venue):''}${go?` · ${go} ${go===1?'πάει':'πάνε'}`:''}</div><div class="tags">${tagsHtml(e)}</div></div>${view==='list'&&img(e)?`<div class="thumb" style="background-image:${cssUrl(img(e))}"></div>`:''}</button>`}
+ const tile=img(e)?`<div class="d dimg" style="background-image:${cssUrl(img(e))}"><span class="db"><b>${d.getDate()}</b> ${MSHORT[d.getMonth()]}</span></div>`:`<div class="d"><b>${d.getDate()}</b><i>${MSHORT[d.getMonth()]}</i></div>`;
+ return `<button class="ev${img(e)?' has-img':''}" data-open="${esc(e.id)}">${tile}<div><h4>${esc(e.title)}</h4><div class="m">${esc(timeLabel(e))}${e.venue||e.city?' · '+esc(e.venue||e.city):''}${go?` · ${go} ${go===1?'πάει':'πάνε'}`:''}</div><div class="tags">${tagsHtml(e)}</div></div></button>`}
 function renderList(){const all=$('#past').checked;const ev=sorted(visible().filter(e=>all||endOf(e)>=TODAY));
  if(!ev.length){$('#alist').innerHTML=`<div class="empty" style="margin-top:16px">Κανένα event${filter.size?' με αυτό το φίλτρο':''}.</div>`;return}
  let h='',last='';for(const e of ev){const d=parse(e.date);const k=`${MONTHS[d.getMonth()]} ${d.getFullYear()}`;if(k!==last){h+=`<div class="month">${k}</div>`;last=k}h+=card(e)}$('#alist').innerHTML=h}
@@ -552,7 +559,7 @@ async function startSession(session){
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{const t=ev.target;
  const o=t.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
- const d=t.closest('[data-day]');if(d){sel=d.dataset.day;const p=parse(sel);if(p.getMonth()!==cursor.getMonth())cursor=new Date(p.getFullYear(),p.getMonth(),1);renderMonth();return}
+ const d=t.closest('[data-day]');if(d){sel=d.dataset.day;const p=parse(sel);if(p.getMonth()!==cursor.getMonth())cursor=new Date(p.getFullYear(),p.getMonth(),1);renderMonth();const de=visible().filter(e=>onDay(e,sel));if(de.length===1){openDetail(de[0].id)}else if(de.length>1&&matchMedia('(max-width:1000px)').matches){$('#dtitle').scrollIntoView({behavior:'smooth',block:'start'})}return}
  const f=t.closest('[data-f]');if(f){const k=f.dataset.f;filter.has(k)?filter.delete(k):filter.add(k);render();return}
  if(t.closest('[data-close]')||t===$('#scrim')){close();return}
  const e=t.closest('[data-edit]');if(e){openForm(e.dataset.edit);return}
@@ -566,7 +573,7 @@ $('#today').onclick=()=>{cursor=new Date(now.getFullYear(),now.getMonth(),1);sel
 $('#add').onclick=()=>openForm(null);
 $('#icsall').onclick=()=>saveIcs(sorted(visible().filter(e=>endOf(e)>=TODAY)),'voice-logica-events.ics');
 $('#past').onchange=renderList;
-const setView=v=>{view=v;$('#tab-month').setAttribute('aria-selected',v==='month');$('#tab-list').setAttribute('aria-selected',v==='list');$('#v-month').hidden=v!=='month';$('#v-list').hidden=v!=='list';if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()};
+const setView=v=>{view=v;$('#tab-month').setAttribute('aria-selected',v==='month');$('#tab-list').setAttribute('aria-selected',v==='list');$('#v-month').hidden=v!=='month';$('#v-list').hidden=v!=='list';try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch{}render()};
 $('#tab-month').onclick=()=>setView('month');$('#tab-list').onclick=()=>setView('list');
 const mobile=matchMedia('(max-width:600px)');
 if(location.hash==='#list'||(location.hash!=='#month'&&mobile.matches))setView('list');
