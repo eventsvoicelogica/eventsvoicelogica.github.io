@@ -315,7 +315,6 @@ details.xmore[open] summary{margin-bottom:12px}
     <div class="vl-tabs" role="tablist" style="flex:1;min-width:200px">
       <button class="vl-tab" role="tab" id="tab-month" aria-selected="true">Μήνας</button>
       <button class="vl-tab" role="tab" id="tab-list" aria-selected="false">Λίστα</button>
-      <button class="vl-tab" role="tab" id="tab-leads" aria-selected="false">Επαφές</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="vl-btn vl-btn--secondary" id="icsall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="lbl">Όλα στο κινητό</span></button><button class="vl-btn vl-btn--primary" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Νέο event</button></div>
   </div>
@@ -337,11 +336,6 @@ details.xmore[open] summary{margin-bottom:12px}
     <aside class="side"><h3 id="dtitle"></h3><div id="dlist"></div></aside>
   </section>
 
-  <section id="v-leads" hidden style="padding-bottom:64px">
-    <div class="ltools"><select class="vl-input" id="lf-event" aria-label="Φίλτρο event"></select><button class="vl-btn vl-btn--secondary" id="l-csv">Εξαγωγή Excel (CSV)</button><button class="vl-btn vl-btn--primary" id="l-qr">QR για επαφές</button></div>
-    <p class="note" id="l-count" style="margin:12px 0"></p>
-    <div id="llist"></div>
-  </section>
   <section id="v-list" class="agenda" hidden style="padding-bottom:64px">
     <label class="vl-check" style="display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--color-text-secondary);min-height:44px"><input type="checkbox" id="past"> Δείξε και τα παλιά</label>
     <div id="alist"></div>
@@ -472,7 +466,7 @@ function card(e){const d=parse(e.date);const go=(rsvps[e.id]||[]).length;
 function renderList(){const all=$('#past').checked;const ev=sorted(visible().filter(e=>all||endOf(e)>=TODAY));
  if(!ev.length){$('#alist').innerHTML=`<div class="empty" style="margin-top:16px">Κανένα event${filter.size?' με αυτό το φίλτρο':''}.</div>`;return}
  let h='',last='';for(const e of ev){const d=parse(e.date);const k=`${MONTHS[d.getMonth()]} ${d.getFullYear()}`;if(k!==last){h+=`<div class="month">${k}</div>`;last=k}h+=card(e)}$('#alist').innerHTML=h}
-function render(){renderNext();renderFilters();if(view==='month')renderMonth();else if(view==='leads')renderLeads();else renderList()}
+function render(){renderNext();renderFilters();if(view==='month')renderMonth();else renderList()}
 
 /* ---------- detail ---------- */
 let openId=null;
@@ -487,6 +481,7 @@ function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id
  <div class="rows">
  ${e.team?`<div class="row">${ic('team')}<div><strong>Ποιοι αναλαμβάνουν:</strong> ${esc(e.team)}</div></div>`:''}
  ${e.notes?`<div class="row">${ic('notes')}<div style="white-space:pre-wrap">${esc(e.notes)}</div></div>`:''}
+ ${leadsOk&&leads.some(l=>l.event_id===e.id)?(()=>{const L=leads.filter(l=>l.event_id===e.id);return `<div class="row">${ic('team')}<div><strong>Επαφές από το event: ${L.length}</strong><div class="m" style="font-size:14px">${L.slice(0,5).map(l=>esc(l.name+(l.company?' ('+l.company+')':''))).join(', ')}${L.length>5?' …':''}</div><button class="vl-btn vl-btn--ghost" data-csv="${esc(e.id)}" style="padding-left:0;color:var(--color-primary)">Λήψη σε Excel (CSV)</button></div></div>`})():''}
  ${okUrl(e.link)?`<div class="row">${ic('link')}<div><a href="${esc(e.link)}" target="_blank" rel="noopener" style="color:var(--color-primary)">Πληροφορίες &amp; πρόγραμμα ↗</a></div></div>`:''}
  <div class="row">${ic('check')}<div>${people.length?`<div class="who">${people.map(p=>`<span class="vl-tag vl-tag--primary">${esc(nameOf(p))}</span>`).join('')}</div>`:'Κανείς δεν έχει δηλώσει ακόμα ότι θα είναι εκεί.'}</div></div>
  </div>
@@ -495,7 +490,7 @@ function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id
   <button class="vl-btn vl-btn--secondary" data-ics="${esc(e.id)}">${ic('bell')}Στο κινητό (.ics)</button>
   <a class="vl-btn vl-btn--secondary" href="${gcal(e)}" target="_blank" rel="noopener">Google Calendar</a>
   <a class="vl-btn vl-btn--secondary" href="${outlook(e)}" target="_blank" rel="noopener">Outlook</a>
-  <button class="vl-btn vl-btn--secondary" data-qr="${esc(e.id)}">QR επαφών${leadsOk?` · ${leads.filter(l=>l.event_id===e.id).length}`:''}</button>
+  <button class="vl-btn vl-btn--secondary" data-qr="${esc(e.id)}">QR επαφών</button>
  </div>
  <p class="note">Το αρχείο .ics ανοίγει στο ημερολόγιο του κινητού (iPhone ή Android) με δύο υπενθυμίσεις: μία μέρα πριν και δύο ώρες πριν.</p>
  <div class="acts"><button class="vl-btn vl-btn--ghost" data-close>Κλείσιμο</button><span class="sp"></span>
@@ -559,20 +554,8 @@ async function toggleRsvp(id){const q=mine[id]?sb.from('rsvp').delete().eq('even
 const close=()=>{openId=null;$('#scrim').classList.remove('open')};
 
 /* ---------- data ---------- */
-async function loadLeads(){const r=await sb.from('leads').select('*').order('created_at',{ascending:false});leadsOk=!r.error;leads=r.error?[]:r.data;if(view==='leads')renderLeads()}
-function renderLeads(){const sel1=$('#lf-event');const cur=sel1.value;const used=new Set(leads.map(l=>l.event_id||''));
- sel1.innerHTML='<option value="">Όλα τα events</option>'+sorted(events.filter(e=>used.has(e.id))).reverse().map(e=>`<option value="${esc(e.id)}">${esc(e.title)} · ${esc(e.date)}</option>`).join('')+(used.has('')?'<option value="none">Χωρίς event</option>':'');sel1.value=[...sel1.options].some(o=>o.value===cur)?cur:'';
- const list=leads.filter(l=>!sel1.value||(sel1.value==='none'?!l.event_id:l.event_id===sel1.value));
- if(!leadsOk){$('#l-count').textContent='Οι επαφές δεν είναι ακόμα ενεργές.';$('#llist').innerHTML='';return}
- $('#l-count').textContent=list.length?`${list.length} ${list.length===1?'επαφή':'επαφές'}`:'';
- if(!list.length){$('#llist').innerHTML='<div class="empty">Δεν υπάρχουν επαφές ακόμα. Πάτα «QR για επαφές» και δείξε το QR στους επισκέπτες σου.</div>';return}
- $('#llist').innerHTML=list.map(l=>{const ev=events.find(e=>e.id===l.event_id);const d=new Date(l.created_at);
-  return `<div class="lead"><h4>${esc(l.name)}</h4><div class="m">${esc([l.job_title,l.company].filter(Boolean).join(' · '))}</div>
-  <div class="m">${l.email?`<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>`:''}${l.email&&l.phone?' · ':''}${l.phone?`<a href="tel:${esc(l.phone.replace(/[^+0-9]/g,''))}">${esc(l.phone)}</a>`:''}</div>
-  ${(l.interests||[]).length?`<div class="tags">${l.interests.map(i=>`<span class="vl-tag vl-tag--primary">${esc(INT[i]||i)}</span>`).join('')}</div>`:''}
-  ${l.message?`<div class="m" style="white-space:pre-wrap">«${esc(l.message)}»</div>`:''}
-  <div class="m" style="color:var(--color-text-muted)">${ev?esc(ev.title)+' · ':''}${l.met_by?'με '+esc(l.met_by)+' · ':''}${d.getDate()}/${d.getMonth()+1} ${pad(d.getHours())}:${pad(d.getMinutes())}</div></div>`}).join('')}
-function leadsCsv(){const sel1=$('#lf-event').value;const list=leads.filter(l=>!sel1||(sel1==='none'?!l.event_id:l.event_id===sel1));if(!list.length){toast('Δεν υπάρχουν επαφές για εξαγωγή.');return}
+async function loadLeads(){const r=await sb.from('leads').select('*').order('created_at',{ascending:false});leadsOk=!r.error;leads=r.error?[]:r.data;if(openId&&$('#scrim').classList.contains('open')&&!$('#form'))openDetail(openId)}
+function leadsCsv(eid){const list=leads.filter(l=>l.event_id===eid);if(!list.length){toast('Δεν υπάρχουν επαφές για εξαγωγή.');return}
  const H=['Ημερομηνία','Όνομα','Εταιρεία','Θέση','Email','Τηλέφωνο','Ενδιαφέρον','Μήνυμα','Event','Τους γνώρισε'];
  const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
  const rows=list.map(l=>{const ev=events.find(e=>e.id===l.event_id);return [new Date(l.created_at).toLocaleString('el-GR'),l.name,l.company,l.job_title,l.email,l.phone,(l.interests||[]).map(i=>INT[i]||i).join(', '),l.message,ev?ev.title:'',l.met_by].map(c).join(';')});
@@ -622,6 +605,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const x=t.closest('[data-del]');if(x){confirmDel(x.dataset.del);return}
  const i=t.closest('[data-ics]');if(i){const ev1=events.find(z=>z.id===i.dataset.ics);if(ev1)saveIcs([ev1],(ev1.title||'event').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)+'.ics');return}
  const r=t.closest('[data-rsvp]');if(r){toggleRsvp(r.dataset.rsvp);return}
+ const cv=t.closest('[data-csv]');if(cv){leadsCsv(cv.dataset.csv);return}
  const qq=t.closest('[data-qr]');if(qq){openQr(qq.dataset.qr)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
 $('#prev').onclick=()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);renderMonth()};
@@ -630,11 +614,10 @@ $('#today').onclick=()=>{cursor=new Date(now.getFullYear(),now.getMonth(),1);sel
 $('#add').onclick=()=>openForm(null);
 $('#icsall').onclick=()=>saveIcs(sorted(visible().filter(e=>endOf(e)>=TODAY)),'voice-logica-events.ics');
 $('#past').onchange=renderList;
-const setView=v=>{view=v;for(const k of['month','list','leads']){$('#tab-'+k).setAttribute('aria-selected',v===k);$('#v-'+k).hidden=v!==k}$('#filters').hidden=v==='leads';try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch{}render()};
-$('#tab-month').onclick=()=>setView('month');$('#tab-list').onclick=()=>setView('list');$('#tab-leads').onclick=()=>setView('leads');
-$('#qrbtn').onclick=()=>openQr();$('#l-qr').onclick=()=>openQr();$('#l-csv').onclick=leadsCsv;$('#lf-event').onchange=renderLeads;
+const setView=v=>{view=v;for(const k of['month','list']){$('#tab-'+k).setAttribute('aria-selected',v===k);$('#v-'+k).hidden=v!==k}try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch{}render()};
+$('#tab-month').onclick=()=>setView('month');$('#tab-list').onclick=()=>setView('list');$('#qrbtn').onclick=()=>openQr();
 const mobile=matchMedia('(max-width:600px)');
-if(location.hash==='#leads')setView('leads');else if(location.hash==='#list'||(location.hash!=='#month'&&mobile.matches))setView('list');
+if(location.hash==='#list'||(location.hash!=='#month'&&mobile.matches))setView('list');
 $('#fab').onclick=()=>openForm(null);
 {let x0=null,y0=0;const g=$('#grid');
  g.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
