@@ -295,7 +295,7 @@ details.xmore[open] summary{margin-bottom:12px}
     <div class="f" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"><label class="vl-label" for="l-email">Email</label><input class="vl-input" type="email" id="l-email" autocomplete="email" placeholder="onoma@voicelogica.ai"><span class="err">Γράψε ένα έγκυρο email.</span></div>
     <div class="f" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"><label class="vl-label" for="l-pass">Κωδικός</label><input class="vl-input" type="password" id="l-pass" autocomplete="current-password"><span class="err">Γράψε τον κωδικό σου.</span></div>
     <button class="vl-btn vl-btn--primary" id="l-send" style="width:100%;justify-content:center">Σύνδεση</button>
-    <button type="button" class="vl-btn vl-btn--ghost" id="l-mode" style="width:100%;justify-content:center;margin-top:8px">Πρώτη φορά εδώ; Φτιάξε τον κωδικό σου</button>
+    <button type="button" hidden class="vl-btn vl-btn--ghost" id="l-mode" style="width:100%;justify-content:center;margin-top:8px">Πρώτη φορά εδώ; Φτιάξε τον κωδικό σου</button>
     <p class="note" id="l-msg" style="margin-top:12px"></p>
   </form>
 </section>
@@ -603,7 +603,7 @@ $('#lform').onsubmit=async ev=>{ev.preventDefault();const email=lEmail();const p
   $('#l-msg').textContent=data&&data.session?'':'Ο λογαριασμός φτιάχτηκε. Αν δεν μπαίνεις αμέσως, ζήτα από τον διαχειριστή να τον ενεργοποιήσει.';return}
  const {error}=await sb.auth.signInWithPassword({email,password:pw});
  $('#l-send').disabled=false;if(!error)remember(email);
- $('#l-msg').textContent=error?(/invalid/i.test(error.message)?'Λάθος email ή κωδικός. Αν δεν έχεις κωδικό ακόμα, πάτα «Πρώτη φορά εδώ».':(/not confirmed/i.test(error.message)?'Ο λογαριασμός δεν έχει ενεργοποιηθεί ακόμα. Ζήτα από τον διαχειριστή.':'Δεν έγινε σύνδεση: '+error.message)):''};
+ $('#l-msg').textContent=error?(/invalid/i.test(error.message)?'Λάθος email ή κωδικός. Αν τον ξέχασες, ζήτα βοήθεια από τον διαχειριστή.':(/not confirmed/i.test(error.message)?'Ο λογαριασμός δεν έχει ενεργοποιηθεί ακόμα. Ζήτα από τον διαχειριστή.':'Δεν έγινε σύνδεση: '+error.message)):''};
 $('#chpw').onclick=()=>{openId=null;
  $('#modal').innerHTML=`<form class="mbody" id="pwform" novalidate><span class="grab"></span><h2 style="margin-top:0;font-size:24px">Αλλαγή κωδικού</h2><p style="color:var(--color-text-secondary);margin:0 0 16px">Διάλεξε δικό σου κωδικό, τουλάχιστον 8 χαρακτήρες.</p>
  <div class="f"><label class="vl-label" for="p1">Νέος κωδικός</label><input class="vl-input" type="password" id="p1" autocomplete="new-password"><span class="err">Τουλάχιστον 8 χαρακτήρες.</span></div>
