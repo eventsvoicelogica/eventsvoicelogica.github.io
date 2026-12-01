@@ -281,6 +281,8 @@ details.xmore[open] summary{margin-bottom:12px}
 .seg{display:inline-flex;border:1px solid var(--color-border-control);border-radius:999px;padding:3px;gap:2px}
 .seg button{border:0;background:none;border-radius:999px;padding:8px 14px;font:500 14px/18px var(--font-body);cursor:pointer;color:var(--color-text-secondary)}
 .seg button[aria-pressed=true]{background:var(--color-primary);color:var(--color-on-primary)}
+.smart{border:1px solid var(--color-border);border-radius:var(--r-md);padding:12px 14px;margin:8px 0 16px;background:var(--color-bg)}
+.smart summary{cursor:pointer;font:600 14px/20px var(--font-body);display:flex;gap:8px;align-items:center;color:var(--color-primary)}
 </style>
 </head>
 <body>
@@ -385,8 +387,8 @@ const configured=CFG.SUPABASE_URL&&!/YOUR-PROJECT/.test(CFG.SUPABASE_URL)&&CFG.S
 const sb=configured&&window.supabase?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
 const BUCKET='event-images';
 let me=null,myEmail='',events=[],rsvps={},mine={};
-const fromRow=r=>({id:r.id,title:r.title||'',date:r.date||'',endDate:r.end_date||'',start:r.start_time||'',end:r.end_time||'',venue:r.venue||'',city:r.city||'',roles:r.roles||[],pres:r.pres||'none',team:r.team||'',link:r.link||'',notes:r.notes||'',imageUrl:r.image_url||'',address:r.address||'',registerUrl:r.register_url||'',arrive:r.arrive_time||'',talkTitle:r.talk_title||'',talkSpeaker:r.talk_speaker||'',talkTime:r.talk_time||'',talkRoom:r.talk_room||'',booth:r.booth_info||'',parking:r.parking||''});
-const toRow=e=>({title:e.title,date:e.date,end_date:e.endDate||null,start_time:e.start||null,end_time:e.end||null,venue:e.venue||null,city:e.city||null,roles:e.roles,pres:e.pres,team:e.team||null,link:e.link||null,notes:e.notes||null,image_url:e.imageUrl||null,address:e.address||null,register_url:e.registerUrl||null,arrive_time:e.arrive||null,talk_title:e.talkTitle||null,talk_speaker:e.talkSpeaker||null,talk_time:e.talkTime||null,talk_room:e.talkRoom||null,booth_info:e.booth||null,parking:e.parking||null,updated_by:me,updated_at:new Date().toISOString()});
+const fromRow=r=>({id:r.id,title:r.title||'',date:r.date||'',endDate:r.end_date||'',start:r.start_time||'',end:r.end_time||'',venue:r.venue||'',city:r.city||'',roles:r.roles||[],pres:r.pres||'none',team:r.team||'',link:r.link||'',notes:r.notes||'',imageUrl:r.image_url||'',address:r.address||'',registerUrl:r.register_url||'',arrive:r.arrive_time||'',talkTitle:r.talk_title||'',talkSpeaker:r.talk_speaker||'',talkTime:r.talk_time||'',talkRoom:r.talk_room||'',booth:r.booth_info||'',parking:r.parking||'',invitees:r.invitees||[]});
+const toRow=e=>({title:e.title,date:e.date,end_date:e.endDate||null,start_time:e.start||null,end_time:e.end||null,venue:e.venue||null,city:e.city||null,roles:e.roles,pres:e.pres,team:e.team||null,link:e.link||null,notes:e.notes||null,image_url:e.imageUrl||null,address:e.address||null,register_url:e.registerUrl||null,arrive_time:e.arrive||null,talk_title:e.talkTitle||null,talk_speaker:e.talkSpeaker||null,talk_time:e.talkTime||null,talk_room:e.talkRoom||null,booth_info:e.booth||null,parking:e.parking||null,invitees:e.invitees||[],updated_by:me,updated_at:new Date().toISOString()});
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -413,6 +415,11 @@ const INT={demo:'Θέλει demo','voice-agent':'AI τηλεφωνητής',part
 let leads=[],leadsOk=false;
 const baseUrl=()=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
 const cardUrl=(eid,manual)=>{const p=new URLSearchParams();if(eid)p.set('e',eid);if(myEmail)p.set('by',nameOf(myEmail));if(manual)p.set('src','manual');return baseUrl()+'card.html'+(p.toString()?'?'+p:'')};
+let TEAM=[];
+const loadTeam=async()=>{const r=await sb.rpc('team_members');if(!r.error)TEAM=(r.data||[]).map(x=>x.email).filter(Boolean)};
+const shrinkImg=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);res(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=rej;im.src=URL.createObjectURL(f)});
+async function notifyTeam(ev,action){if(!okUrl(LK.notifyUrl))return null;const {data}=await sb.auth.getSession();const token=data.session&&data.session.access_token;if(!token)return null;
+ try{const r=await fetch(LK.notifyUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token,action,event:ev})});const j=await r.json();return j}catch(e){return {ok:false,error:String(e)}}}
 const qrSvg=t=>{if(!window.qrcode)return '<p class="note">Δεν φόρτωσε το QR. Ανανέωσε τη σελίδα.</p>';const q=window.qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})};
 const nameOf=email=>String(email||'').split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||'Συνάδελφος';
 
@@ -480,6 +487,7 @@ function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id
  ${e.venue||e.city||e.address?`<section class="blk"><div class="bh">${ic('pin')}Τοποθεσία</div><p><strong>${esc(e.venue||e.city)}</strong>${e.address?`<br>${esc(e.address)}`:(e.venue&&e.city?`<br>${esc(e.city)}`:'')}</p>${e.parking?`<p class="s">${ic('car',14)} ${esc(e.parking)}</p>`:''}<div class="mini"><a class="vl-btn vl-btn--secondary" href="${mapsUrl(e)}" target="_blank" rel="noopener">${ic('map')}Χάρτης</a><a class="vl-btn vl-btn--secondary" href="${parkUrl(e)}" target="_blank" rel="noopener">${ic('car')}Parking κοντά</a></div></section>`:''}
  <div class="rows">
  ${e.team?`<div class="row">${ic('team')}<div><strong>Ποιοι αναλαμβάνουν:</strong> ${esc(e.team)}</div></div>`:''}
+ ${(e.invitees||[]).length?`<div class="row">${ic('bell')}<div><strong>Καλεσμένοι:</strong> ${e.invitees.map(m=>esc(nameOf(m))).join(', ')}</div></div>`:''}
  ${e.notes?`<div class="row">${ic('notes')}<div style="white-space:pre-wrap">${esc(e.notes)}</div></div>`:''}
  ${leadsOk&&leads.some(l=>l.event_id===e.id)?(()=>{const L=leads.filter(l=>l.event_id===e.id);return `<div class="row">${ic('team')}<div><strong>Επαφές από το event: ${L.length}</strong><div class="m" style="font-size:14px">${L.slice(0,5).map(l=>esc(l.name+(l.company?' ('+l.company+')':''))).join(', ')}${L.length>5?' …':''}</div><button class="vl-btn vl-btn--ghost" data-csv="${esc(e.id)}" style="padding-left:0;color:var(--color-primary)">Λήψη σε Excel (CSV)</button></div></div>`})():''}
  ${okUrl(e.link)?`<div class="row">${ic('link')}<div><a href="${esc(e.link)}" target="_blank" rel="noopener" style="color:var(--color-primary)">Πληροφορίες &amp; πρόγραμμα ↗</a></div></div>`:''}
@@ -501,6 +509,11 @@ function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id
 let draftImg='';
 function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=TODAY?sel:TODAY,roles:[],pres:'none'};draftImg=e.imageUrl||'';
  $('#modal').innerHTML=`<form class="mbody" id="form" novalidate><span class="grab"></span><h2 style="margin-top:0">${id?'Επεξεργασία event':'Νέο event'}</h2>
+ <details class="smart"${id?'':' open'}><summary>${ic('notes',16)}Έξυπνη συμπλήρωση από email ή screenshot</summary>
+ <p class="note" style="margin:4px 0 8px">Επικόλλησε το email, την πρόσκληση ή ένα screenshot (Ctrl/Cmd+V) και πάτα «Συμπλήρωσε». Γράψε και ποιους θέλεις να καλέσεις, π.χ. «να έρθουν Αποστόλης και Χρήστος».</p>
+ <textarea class="vl-input" id="s-text" rows="4" placeholder="Επικόλληση email ή περιγραφή…"></textarea>
+ <div class="upl" style="margin-top:8px;flex-wrap:wrap"><label class="vl-btn vl-btn--secondary" style="cursor:pointer">${ic('pres',16)}Screenshot<input type="file" id="s-img" accept="image/*" hidden></label><span class="note" id="s-imgname" style="margin:0"></span><span style="flex:1"></span><button type="button" class="vl-btn vl-btn--primary" id="s-go">Συμπλήρωσε</button></div>
+ <p class="note" id="s-msg" style="margin:6px 0 0"></p></details>
  <div class="f"><label class="vl-label" for="f-title">Τίτλος *</label><input class="vl-input" id="f-title" value="${esc(e.title)}" placeholder="π.χ. Digital Economy Forum"><span class="err">Γράψε έναν τίτλο.</span></div>
  <div class="two"><div class="f"><label class="vl-label" for="f-date">Ημερομηνία *</label><input class="vl-input" type="date" id="f-date" value="${esc(e.date)}"><span class="err">Διάλεξε ημερομηνία.</span></div>
  <div class="f"><label class="vl-label" for="f-end">Έως (αν είναι πολυήμερο)</label><input class="vl-input" type="date" id="f-end" value="${esc(e.endDate)}"></div></div>
@@ -523,11 +536,31 @@ function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=
  <div class="f"><label class="vl-label" for="f-address">Διεύθυνση (για τον χάρτη)</label><input class="vl-input" id="f-address" value="${esc(e.address)}" placeholder="οδός, αριθμός, πόλη"></div>
  <div class="f"><label class="vl-label" for="f-parking">Parking / πρόσβαση</label><input class="vl-input" id="f-parking" value="${esc(e.parking)}" placeholder="π.χ. Μετρό Ευαγγελισμός, 5' με τα πόδια"></div>
  </details>
+ <div class="f"><span class="vl-label">Ποιους καλούμε</span><div class="chips" id="f-inv">${(TEAM.length?TEAM:(e.invitees||[])).map(m=>`<button type="button" class="chip" data-inv="${esc(m)}" aria-pressed="${(e.invitees||[]).includes(m)}">${esc(nameOf(m))}</button>`).join('')||'<span class="note" style="margin:0">Η λίστα της ομάδας δεν φορτώθηκε.</span>'}</div>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--color-text-secondary)"><input type="checkbox" id="f-notify"${okUrl(LK.notifyUrl)?'':' disabled'}> ${ic('bell',16)}Ειδοποίησε τους καλεσμένους (πρόσκληση Google Calendar)${okUrl(LK.notifyUrl)?'':' · ενεργοποιείται σύντομα'}</label></div>
  <div class="f"><label class="vl-label" for="f-notes">Σημειώσεις</label><textarea class="vl-input" id="f-notes" rows="3" placeholder="Τι χρειάζεται: roll-up, φυλλάδια, demo…">${esc(e.notes)}</textarea></div>
  <div class="f"><span class="vl-label">Εικόνα (λογότυπο ή αφίσα του event)</span><div class="upl"><div class="pv" id="f-pv" style="${okUrl(draftImg)?`background-image:${cssUrl(draftImg)}`:''}"></div><label class="vl-btn vl-btn--secondary" style="cursor:pointer">Ανέβασμα εικόνας<input type="file" id="f-img" accept="image/*" hidden></label><button type="button" class="vl-btn vl-btn--ghost" id="f-rm"${draftImg?'':' hidden'}>Αφαίρεση</button></div></div>
  <div class="acts"><button type="button" class="vl-btn vl-btn--ghost" data-close>Άκυρο</button><span class="sp"></span><button class="vl-btn vl-btn--primary" id="f-save">Αποθήκευση</button></div></form>`;
  $('#scrim').classList.add('open');if(!matchMedia('(max-width:600px)').matches)$('#f-title').focus();
  $('#f-roles').onclick=ev=>{const b=ev.target.closest('[data-role]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+ $('#f-inv').onclick=ev=>{const b=ev.target.closest('[data-inv]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+ let sImg=null;const setImg=async f=>{if(!f||!/^image\//.test(f.type))return;try{sImg=await shrinkImg(f);$('#s-imgname').textContent='Εικόνα: '+(f.name||'από επικόλληση')}catch{toast('Δεν διαβάστηκε η εικόνα.')}};
+ $('#s-img').onchange=()=>setImg($('#s-img').files[0]);
+ $('#s-text').addEventListener('paste',ev=>{const it=[...(ev.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){ev.preventDefault();setImg(it.getAsFile())}});
+ $('#s-go').onclick=async()=>{const text=$('#s-text').value.trim();if(!text&&!sImg){$('#s-msg').textContent='Επικόλλησε κείμενο ή ανέβασε screenshot.';return}
+  $('#s-go').disabled=true;$('#s-msg').textContent='Διαβάζω τις πληροφορίες…';
+  try{const {data}=await sb.auth.getSession();const r=await fetch(CFG.SUPABASE_URL+'/functions/v1/vl-events-mcp/smart',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({text,image:sImg?{media_type:'image/jpeg',data:sImg}:undefined})});
+   const j=await r.json();if(!r.ok||!j.event){$('#s-msg').textContent=j.error||'Δεν έγινε η συμπλήρωση.';return}
+   const x=j.event;const set=(k,val)=>{if(val)$('#f-'+k).value=val};
+   set('title',x.title);set('date',x.date);set('end',x.end_date);set('st',x.start_time);set('et',x.end_time);set('venue',x.venue);set('city',x.city);set('team',x.team);set('link',x.link);
+   set('reg',x.register_url);set('arrive',x.arrive_time);set('booth',x.booth_info);set('ttitle',x.talk_title);set('tspk',x.talk_speaker);set('ttime',x.talk_time);set('troom',x.talk_room);set('address',x.address);set('parking',x.parking);
+   if(x.notes)$('#f-notes').value=($('#f-notes').value?$('#f-notes').value+'\n':'')+x.notes;
+   if(x.pres)$('#f-pres').value=x.pres;
+   if(Array.isArray(x.roles))for(const b of document.querySelectorAll('#f-roles [data-role]'))if(x.roles.includes(b.dataset.role))b.setAttribute('aria-pressed','true');
+   if(Array.isArray(x.invitees))for(const b of document.querySelectorAll('#f-inv [data-inv]'))if(x.invitees.includes(b.dataset.inv))b.setAttribute('aria-pressed','true');
+   if(x.register_url||x.address||x.arrive_time||x.talk_title||x.booth_info||x.parking)$('.xmore').open=true;
+   $('#s-msg').textContent='Έτοιμο. Έλεγξε τα πεδία και πάτα Αποθήκευση.'+(x.confidence_note?' '+x.confidence_note:'');$('.smart').open=false;$('#f-title').scrollIntoView({behavior:'smooth',block:'center'})}
+  catch(e){$('#s-msg').textContent='Δεν έγινε η συμπλήρωση. Δοκίμασε ξανά.'}finally{$('#s-go').disabled=false}};
  const fi=$('#f-img');fi.onchange=async()=>{const f=fi.files[0];if(!f)return;if(f.size>5*1024*1024){toast('Η εικόνα ξεπερνά τα 5 MB.');return}
   toast('Ανέβασμα εικόνας…');const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
   const path=`${me}/${Date.now()}.${ext}`;const {error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});
@@ -537,16 +570,17 @@ function openForm(id){openId=null;const e=events.find(x=>x.id===id)||{date:sel>=
  $('#form').onsubmit=async ev=>{ev.preventDefault();const v=k=>$('#f-'+k).value.trim();let bad=false;
   for(const k of['title','date']){const el=$('#f-'+k);el.classList.toggle('is-error',!v(k));if(!v(k))bad=true}if(bad)return;
   const link=v('link');const data={title:v('title'),date:v('date'),endDate:v('end')>v('date')?v('end'):'',start:v('st'),end:v('et'),venue:v('venue'),city:v('city'),
-   roles:[...document.querySelectorAll('#f-roles [aria-pressed=true]')].map(b=>b.dataset.role),pres:v('pres'),team:v('team'),link:okUrl(link)?link:'',notes:$('#f-notes').value.trim(),imageUrl:draftImg,registerUrl:okUrl(v('reg'))?v('reg'):'',arrive:v('arrive'),booth:v('booth'),talkTitle:v('ttitle'),talkSpeaker:v('tspk'),talkTime:v('ttime'),talkRoom:v('troom'),address:v('address'),parking:v('parking')};
+   roles:[...document.querySelectorAll('#f-roles [aria-pressed=true]')].map(b=>b.dataset.role),pres:v('pres'),team:v('team'),link:okUrl(link)?link:'',notes:$('#f-notes').value.trim(),imageUrl:draftImg,registerUrl:okUrl(v('reg'))?v('reg'):'',arrive:v('arrive'),booth:v('booth'),talkTitle:v('ttitle'),talkSpeaker:v('tspk'),talkTime:v('ttime'),talkRoom:v('troom'),address:v('address'),parking:v('parking'),invitees:[...document.querySelectorAll('#f-inv [aria-pressed=true]')].map(b=>b.dataset.inv)};const wantNotify=$('#f-notify').checked;
   $('#f-save').disabled=true;
-  const q=id?sb.from('events').update(toRow(data)).eq('id',id):sb.from('events').insert({...toRow(data),created_by:me});
-  const {error}=await q;
+  const q=id?sb.from('events').update(toRow(data)).eq('id',id).select().single():sb.from('events').insert({...toRow(data),created_by:me}).select().single();
+  const {data:row,error}=await q;
   if(error){$('#f-save').disabled=false;toast('Δεν αποθηκεύτηκε: '+(error.message||'δοκίμασε ξανά.'));return}
-  close();toast(id?'Το event ενημερώθηκε.':'Το event προστέθηκε για όλους.');sel=data.date;const p=parse(data.date);cursor=new Date(p.getFullYear(),p.getMonth(),1);await loadAll()}}
+  close();toast(id?'Το event ενημερώθηκε.':'Το event προστέθηκε για όλους.');
+  if(wantNotify&&row&&(row.invitees||[]).length){notifyTeam(row,'upsert').then(j=>toast(j&&j.ok?`Στάλθηκε πρόσκληση σε ${row.invitees.length} ${row.invitees.length===1?'άτομο':'άτομα'}.`:'Η πρόσκληση δεν στάλθηκε'+(j&&j.error?': '+j.error:'.')))}sel=data.date;const p=parse(data.date);cursor=new Date(p.getFullYear(),p.getMonth(),1);await loadAll()}}
 
 function confirmDel(id){const e=events.find(x=>x.id===id);if(!e)return;openId=null;
  $('#modal').innerHTML=`<div class="mbody"><span class="grab"></span><h2 style="margin-top:0;font-size:24px">Διαγραφή event;</h2><p style="color:var(--color-text-secondary)">Το «${esc(e.title)}» θα φύγει από το ημερολόγιο για όλη την ομάδα. Δεν αναιρείται.</p><div class="acts"><button class="vl-btn vl-btn--ghost" data-close>Άκυρο</button><span class="sp"></span><button class="vl-btn vl-btn--danger" id="do-del">Διαγραφή</button></div></div>`;
- $('#do-del').onclick=async()=>{const {error}=await sb.from('events').delete().eq('id',id);if(error){toast('Δεν διαγράφηκε. Δοκίμασε ξανά.');return}close();toast('Το event διαγράφηκε.');await loadAll()}}
+ $('#do-del').onclick=async()=>{const {error}=await sb.from('events').delete().eq('id',id);if(error){toast('Δεν διαγράφηκε. Δοκίμασε ξανά.');return}if((e.invitees||[]).length)notifyTeam({id:e.id},'cancel');close();toast('Το event διαγράφηκε.');await loadAll()}}
 
 async function toggleRsvp(id){const q=mine[id]?sb.from('rsvp').delete().eq('event_id',id).eq('user_id',me):sb.from('rsvp').insert({event_id:id,user_id:me,email:myEmail});
  const {error}=await q;if(error){toast('Δεν αποθηκεύτηκε η δήλωση.');return}await loadAll()}
@@ -593,7 +627,7 @@ async function startSession(session){
  if(!chk.error&&chk.data===false){$('#app').hidden=true;$('#fab').hidden=true;$('#login').hidden=false;
   $('#lform').innerHTML=`<h2 style="font-size:24px;line-height:32px;margin-bottom:8px">Δεν έχεις πρόσβαση ακόμα</h2><p style="color:var(--color-text-secondary);margin:0 0 20px">Συνδέθηκες ως <strong>${esc(myEmail)}</strong>, αλλά αυτό το email δεν είναι στη λίστα της ομάδας. Ζήτα από τον διαχειριστή να το προσθέσει και μετά ανανέωσε τη σελίδα.</p><button type="button" class="vl-btn vl-btn--secondary" id="l-out">Σύνδεση με άλλο email</button>`;
   $('#l-out').onclick=async()=>{await sb.auth.signOut();location.reload()};return}
- await loadAll();subscribe()}
+ await loadAll();subscribe();loadTeam()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{const t=ev.target;
