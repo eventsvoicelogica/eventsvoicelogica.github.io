@@ -299,6 +299,8 @@ details.xmore[open] summary{margin-bottom:12px}
 .tgl:has(input:disabled){opacity:.5}
 .fm .xmore{margin:4px 0 8px}
 @media(max-width:600px){.fm{padding:16px 16px 0}.fm .fh{font-size:20px}}
+.mx{position:sticky;top:10px;display:grid;place-items:center;width:36px;height:36px;margin:10px 10px -46px auto;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#2e2e3a;box-shadow:0 1px 6px rgba(0,0,0,.18);cursor:pointer;z-index:6}
+.mx:hover{background:#fff}.mx:focus-visible{outline:none;box-shadow:0 0 0 3px var(--color-focus-ring)}
 </style>
 </head>
 <body>
@@ -517,7 +519,7 @@ function openDetail(id){const e=events.find(x=>x.id===id);if(!e)return;openId=id
   <button class="vl-btn vl-btn--secondary" data-qr="${esc(e.id)}">QR επαφών</button>
  </div>
  <p class="note">Το αρχείο .ics ανοίγει στο ημερολόγιο του κινητού (iPhone ή Android) με δύο υπενθυμίσεις: μία μέρα πριν και δύο ώρες πριν.</p>
- <div class="acts"><button class="vl-btn vl-btn--ghost" data-close>Κλείσιμο</button><span class="sp"></span>
+ <div class="acts"><span class="sp"></span>
   <button class="vl-btn vl-btn--ghost" data-del="${esc(e.id)}" style="color:var(--tag-danger-text)">Διαγραφή</button><button class="vl-btn vl-btn--secondary" data-edit="${esc(e.id)}">Επεξεργασία</button></div></div>`;
  $('#scrim').classList.add('open')}
 
@@ -600,8 +602,7 @@ function openQr(eid){openId=null;const up=sorted(events.filter(e=>endOf(e)>=TODA
  <div class="qrwrap"><div class="seg" id="qr-seg"><button type="button" data-m="form">Φόρμα επαφής</button><button type="button" data-m="li">LinkedIn</button></div>
  <div class="f" id="qr-evf" style="width:100%;max-width:360px;margin:0"><label class="vl-label" for="qr-ev">Για ποιο event</label><select class="vl-input" id="qr-ev"><option value="">Χωρίς συγκεκριμένο event</option>${sorted(events.filter(e=>endOf(e)>=TODAY||e.id===eid)).map(e=>`<option value="${esc(e.id)}"${e.id===eid?' selected':''}>${esc(e.title)} · ${esc(e.date)}</option>`).join('')}</select></div>
  <div class="qrbox" id="qr-box"></div><p class="note" id="qr-txt" style="max-width:360px;margin:0"></p>
- <a class="vl-btn vl-btn--secondary" id="qr-open" target="_blank" rel="noopener">Συμπλήρωσε εσύ τη φόρμα (π.χ. από επαγγελματική κάρτα)</a></div>
- <div class="acts"><span class="sp"></span><button class="vl-btn vl-btn--ghost" data-close>Κλείσιμο</button></div></div>`;
+ <a class="vl-btn vl-btn--secondary" id="qr-open" target="_blank" rel="noopener">Συμπλήρωσε εσύ τη φόρμα (π.χ. από επαγγελματική κάρτα)</a></div></div>`;
  $('#scrim').classList.add('open');$('#qr-ev').onchange=draw;$('#qr-seg').onclick=ev=>{const b=ev.target.closest('[data-m]');if(b){mode=b.dataset.m;draw()}};draw()}
 async function loadAll(){
  const [ev,rs]=await Promise.all([sb.from('events').select('*').order('date'),sb.from('rsvp').select('event_id,user_id,email')]);loadLeads();
@@ -653,6 +654,7 @@ $('#fab').onclick=()=>openForm(null);
  g.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(dx<0?1:-1),1);renderMonth()}},{passive:true})}
 new MutationObserver(()=>{document.body.style.overflow=$('#scrim').classList.contains('open')?'hidden':''}).observe($('#scrim'),{attributes:true,attributeFilter:['class']});
+{const m=$('#modal');const addX=()=>{if(!m.querySelector(':scope>.mx'))m.insertAdjacentHTML('afterbegin','<button type="button" class="mx" data-close aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>')};new MutationObserver(addX).observe(m,{childList:true});addX()}
 
 try{const m=localStorage.getItem('vl_email');if(m)$('#l-email').value=m}catch{}
 {const DOM='voicelogica.ai',el=$('#l-email');
